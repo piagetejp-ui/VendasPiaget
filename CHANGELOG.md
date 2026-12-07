@@ -1,5 +1,18 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.89 — 07/12/2026
+
+Base: **RC2.7.88**.
+
+### Correção urgente: botão "Cancelar lançamento" dava erro "accountNet is not defined"
+
+- Ao clicar em "Cancelar lançamento" (novo na RC2.7.88), aparecia "Atenção — accountNet is not defined" e nada era cancelado. Causa: a função nova usava um cálculo de saldo que só existe em outro arquivo do sistema — cada arquivo roda isolado, então uma função de um arquivo não enxerga a de outro a menos que seja exportada de propósito. Essa função específica não era.
+- Corrigido: troquei pelo mesmo cálculo de saldo que o próprio lançamento manual já usa internamente (não depende de outro arquivo). Conferi também todas as outras funções novas adicionadas nos últimos lançamentos pra garantir que nenhuma tem o mesmo problema.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.88.
+
 ## 1.6.0-rc2.7.88 — 07/12/2026
 
 Base: **RC2.7.87**.
