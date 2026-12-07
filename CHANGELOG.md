@@ -1,5 +1,20 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.88 — 07/12/2026
+
+Base: **RC2.7.87**.
+
+### Nova opção: cancelar lançamento manual retroativo
+
+- Descoberto o verdadeiro motivo do saldo de -R$100: não era a cobrança InfinitePay da RC2.7.87, e sim um **lançamento manual** ("Lançar pendência anterior"), usado pra registrar uma venda real que ficou de fora do sistema na hora. Diferente da cobrança online, esse tipo de lançamento desconta o saldo do aluno **na hora**, direto — e, até agora, não existia **nenhuma** forma de cancelar ou corrigir, em lugar nenhum do sistema, uma vez registrado.
+- Corrigido: agora aparece um botão **"Cancelar lançamento"** direto na tela de "Detalhes da movimentação" (a mesma tela de "Movimentos recentes" onde o saldo errado foi encontrado). Cancelar devolve o valor certinho ao saldo do aluno (um estorno, preservando o lançamento original para auditoria) e marca o pedido vinculado como cancelado também.
+- Proteção: um lançamento que já foi pago de verdade (quitado pelo responsável) não pode ser cancelado por aqui — nesse caso a mensagem explica que o pagamento já foi recebido.
+- Fluxo recomendado pra corrigir um valor errado: cancelar o lançamento errado por aqui, e depois usar "Lançar pendência anterior" de novo com o valor certo.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.87.
+
 ## 1.6.0-rc2.7.87 — 07/12/2026
 
 Base: **RC2.7.86**.
