@@ -1,5 +1,24 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.87 — 07/12/2026
+
+Base: **RC2.7.86**.
+
+### Nova opção: cancelar cobrança pendente de conta sem venda vinculada
+
+- Uma cobrança InfinitePay gerada manualmente pela secretaria para regularizar o saldo do aluno (ex.: "Gerar link InfinitePay"), enquanto ainda não paga, não tinha **nenhuma** opção de cancelar/editar — nem na lista de vendas, nem no "Detalhes da venda". Isso porque esse tipo de cobrança não gera uma venda de verdade (só um link de pagamento), e o botão "Cancelar / Estornar" só aparecia quando havia uma venda.
+- Importante: enquanto não paga, essa cobrança **não afeta o saldo do aluno** — o saldo só muda quando o pagamento é de fato confirmado. Então, se o aluno está com saldo negativo e essa cobrança ainda está "aguardando pagamento", a causa do saldo negativo está em outro lugar (movimentações já realizadas), não nessa cobrança — vale conferir em "Abrir conta do aluno" → "Movimentos recentes".
+- Corrigido: agora aparece um botão **"Cancelar cobrança"** tanto na lista de vendas quanto no "Detalhes da venda", para esse tipo de cobrança pendente sem venda vinculada. Cancelar não mexe no saldo do aluno (porque nada tinha sido aplicado ainda).
+
+### Correção: cancelamento/renovação de link de cobrança não descartava a cobrança de verdade
+
+- Ao investigar o item acima, encontrei um bug separado já existente: quando a secretaria cancelava ou renovava um link de pagamento (tela de cobranças online), o sistema tentava descartar a cobrança original internamente, mas passava os parâmetros errados para essa função — o descarte sempre falhava silenciosamente (sem aparecer erro nenhum). O link em si era marcado como cancelado normalmente, mas a cobrança (`pagamentos_checkout`) vinculada nunca era descartada de verdade.
+- Corrigido: agora o descarte funciona corretamente nos dois fluxos, e fica registrado quem (qual membro da equipe) cancelou, em vez de atribuir sempre a "Responsável".
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.86.
+
 ## 1.6.0-rc2.7.86 — 27/11/2026
 
 Base: **RC2.7.85**.

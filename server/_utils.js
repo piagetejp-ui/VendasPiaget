@@ -1563,7 +1563,7 @@ async function discardCheckout(db,body={}){
   if(['descartado_responsavel','substituido_nova_cobranca'].includes(c.status))return {ok:true,alreadyDiscarded:true,orderNsu};
   const discardable=['preparando_link','aguardando_pagamento','erro_timeout','erro_gerar_link','erro_sem_url','nao_concluido'];
   if(!discardable.includes(c.status||'aguardando_pagamento'))throw Object.assign(new Error('Esta cobrança não está em uma situação que permita descarte.'),{status:409});
-  const now=nowIso(),by=String(body.descartadoPorNome||'Responsável').trim()||'Responsável';
+  const now=nowIso(),by=String(body.descartadoPorNome||'Responsável').trim()||'Responsável',byId=String(body.descartadoPorId||'portal_responsavel'),byPerfil=String(body.descartadoPorPerfil||'responsavel'),motivoDescarte=String(body.motivoDescarte||'').trim()||(byPerfil==='responsavel'?'Cobrança descartada pelo responsável no portal.':`Cobrança cancelada por ${by} (${byPerfil}).`);
   await ref.set({
     statusAnterior:c.status||'aguardando_pagamento',
     status:'descartado_responsavel',
@@ -1572,11 +1572,12 @@ async function discardCheckout(db,body={}){
     checkoutUrlAtivo:false,
     tratamentoSePago:'credito_conta_aluno',
     descartadoEm:now,
-    descartadoPorId:'portal_responsavel',
+    descartadoPorId:byId,
     descartadoPorNome:by,
-    motivoDescarte:'Cobrança descartada pelo responsável no portal.',
+    descartadoPorPerfil:byPerfil,
+    motivoDescarte,
     atualizadoEm:now,
-    versao:'1.6.0-rc2.7.24'
+    versao:'1.6.0-rc2.7.86'
   },{merge:true});
   await invalidateCheckoutAttempt(db,c,'cobranca_descartada_responsavel');
   if(c.pedidoId){
@@ -1589,10 +1590,10 @@ async function discardCheckout(db,body={}){
     alunoId:c.alunoId,
     alunoNome:c.alunoNome,
     valorCentavos:c.totalCentavos,
-    criadoPorId:'portal_responsavel',
+    criadoPorId:byId,
     criadoPorNome:by,
-    criadoPorPerfil:'responsavel',
-    descricaoHumana:`${by} descartou uma cobrança pendente de ${brl(c.totalCentavos)}. O registro foi preservado para auditoria.`
+    criadoPorPerfil:byPerfil,
+    descricaoHumana:`${by} descartou/cancelou uma cobrança pendente de ${brl(c.totalCentavos)}. O registro foi preservado para auditoria.`
   });
   return {ok:true,orderNsu,status:'descartado_responsavel'};
 }
