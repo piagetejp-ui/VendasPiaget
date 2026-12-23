@@ -1,5 +1,19 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.93 — 23/12/2026
+
+Base: **RC2.7.92**.
+
+### Correção urgente: site ficava em loop de atualização infinita (ninguém conseguia entrar)
+
+- A RC2.7.92 quebrou o login de todo mundo. O sistema tem um verificador automático de versão que, a cada carregamento de página, compara o `version.json` publicado com um número de versão guardado dentro do próprio `11-bootstrap.js`; se forem diferentes, ele recarrega a página sozinho para buscar a versão nova. A RC2.7.92 atualizou o `version.json` e os arquivos HTML, mas esqueceu de atualizar esse número guardado dentro dos arquivos `.js` — então toda vez que a página recarregava, ela buscava a versão errada de novo, via o mesmo arquivo desatualizado, detectava a diferença de novo e recarregava de novo. Loop infinito: a tela nunca terminava de carregar.
+- Corrigido atualizando o número de versão em todos os arquivos `.js` do pacote (antes só os arquivos `.json` e `.html` eram conferidos nesse passo). Nenhuma mudança de lógica — só a numeração de versão interna, que ficou fora de sincronia.
+- Adicionado ao processo de release: conferir se sobrou alguma versão antiga referenciada dentro dos arquivos `.js`, principalmente quando o pacote é feito copiando uma versão anterior em vez de gerar tudo do zero.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.92.
+
 ## 1.6.0-rc2.7.92 — 23/12/2026
 
 Base: **RC2.7.91**.
