@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123a7a">
+<meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="application-version" content="1.6.0-rc2.7.90">
+<title>Acompanhar fardamento — Escola Piaget</title>
+<meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Escola Piaget">
+<meta property="og:title" content="Acompanhar fardamento — Escola Piaget">
+<meta property="og:description" content="Consulte o status do pedido de fardamento pela matrícula.">
+<meta property="og:image" content="https://meupiaget.com.br/assets/logo-piaget-icon-v152.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Acompanhar fardamento — Escola Piaget">
+<meta name="twitter:description" content="Consulte o status do pedido de fardamento pela matrícula.">
+<meta name="twitter:image" content="https://meupiaget.com.br/assets/logo-piaget-icon-v152.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--azul:#123a7a;--laranja:#f58220;--bg:#f4f7fb;--txt:#172033;--muted:#64748b;--ok:#15803d;--warn:#b45309;--err:#b91c1c;--line:#dbe3ef}
+*{box-sizing:border-box}html{min-height:100%;background:#123a7a;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Barlow,Arial,sans-serif;background:linear-gradient(135deg,#123a7a 0%,#1d4f9a 45%,#f58220 100%);min-height:100svh;display:grid;place-items:center;color:var(--txt);padding:max(22px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));-webkit-font-smoothing:antialiased}
+.card{width:min(640px,100%);background:#fff;border-radius:26px;box-shadow:0 28px 80px rgba(15,23,42,.28);overflow:hidden}
+.top{padding:26px 28px;background:#f8fafc;border-bottom:1px solid var(--line)}
+.bar{width:56px;height:6px;background:var(--laranja);border-radius:99px;margin-bottom:12px}
+h1{margin:0;color:var(--azul);font-size:1.5rem}
+.body{padding:24px 28px}
+.muted{color:var(--muted)}
+.fg{margin-bottom:14px}
+label{display:block;font-weight:700;margin-bottom:6px;font-size:.92rem}
+input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit}
+.btn{border:0;border-radius:14px;padding:13px 18px;font-weight:800;cursor:pointer;font-family:inherit;font-size:1rem;width:100%}
+.primary{background:var(--azul);color:#fff}
+.light{background:#eef2f7;color:var(--azul)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{border-radius:16px;padding:14px 16px;border:1px solid var(--line);background:#f8fafc;margin-bottom:16px}
+.status.err{background:#fef2f2;border-color:#fecaca;color:var(--err)}
+.hide{display:none!important}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand img{width:34px;height:34px;object-fit:contain}
+.brand span{font-weight:800;color:var(--azul);letter-spacing:.04em;text-transform:uppercase;font-size:.85rem}
+.aluno-block{margin-bottom:18px}
+.aluno-head{font-weight:800;color:var(--azul);margin-bottom:8px}
+.aluno-head small{display:block;color:var(--muted);font-weight:600;margin-top:2px}
+.pedido-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.pedido-info strong{display:block}
+.pedido-info span{color:var(--muted);font-size:.85rem}
+.tag{font-size:.74rem;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.tag-aguardando-pagamento{color:#92400e;background:#fef3c7}
+.tag-em-preparacao{color:#1e3a8a;background:#dbeafe}
+.tag-pronto-retirada{color:#fff;background:var(--laranja)}
+.tag-entregue{color:var(--ok);background:#dcfce7}
+.btn-voltar{width:auto;padding:10px 16px;margin-top:14px}
+@media(max-width:560px){body{display:block}.card{width:100%;border-radius:20px}.body,.top{padding:20px 17px}.pedido-row{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <div class="brand"><img src="/assets/logo-piaget-icon-v152.png" alt="Símbolo da Escola Piaget"><span>Escola Piaget</span></div>
+    <div class="bar"></div><h1>Acompanhar fardamento</h1><p class="muted">Veja o status do pedido de farda pela matrícula do aluno.</p>
+  </div>
+  <div class="body">
+    <div id="globalStatus" class="status err hide"></div>
+
+    <div id="stepBusca" class="step">
+      <div class="fg"><label for="matriculaInput">Matrícula do aluno</label><input type="text" id="matriculaInput" inputmode="numeric" placeholder="Número da matrícula"></div>
+      <button class="btn primary" id="btnBuscar" onclick="consultar()">Consultar</button>
+    </div>
+
+    <div id="stepResultado" class="step hide">
+      <div id="listaAlunos"></div>
+      <button class="btn light btn-voltar" onclick="voltar()">Consultar outra matrícula</button>
+    </div>
+
+    <p class="muted" style="font-size:.8rem;margin-top:18px">Esta página só mostra pedidos de fardamento vinculados à matrícula informada.</p>
+  </div>
+</div>
+<script>
+const API_URL='/api/operacoes?modulo=fardamento-publico';
+function brl(centavos){return (Number(centavos||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function showStatus(msg){const el=document.getElementById('globalStatus');el.textContent=msg;el.classList.remove('hide')}
+function hideStatus(){document.getElementById('globalStatus').classList.add('hide')}
+async function api(acao,payload){
+  const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao,...payload})});
+  const data=await res.json().catch(()=>({ok:false,error:'Resposta inválida do servidor.'}));
+  if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível concluir a consulta.');
+  return data;
+}
+const STATUS_LABEL={aguardando_pagamento:'Aguardando pagamento',em_preparacao:'Em preparação',pronto_retirada:'Disponível para retirada',entregue:'Entregue'};
+const STATUS_CLASS={aguardando_pagamento:'tag-aguardando-pagamento',em_preparacao:'tag-em-preparacao',pronto_retirada:'tag-pronto-retirada',entregue:'tag-entregue'};
+function pedidoRowHtml(p){
+  return `<div class="pedido-row"><div class="pedido-info"><strong>${p.produto}</strong><span>${p.tamanho||''}${p.modelo?' · '+p.modelo:''} · ${p.quantidade} un. · ${brl(p.totalCentavos)}</span></div><span class="tag ${STATUS_CLASS[p.status]||''}">${STATUS_LABEL[p.status]||p.status}</span></div>`;
+}
+async function consultar(){
+  hideStatus();
+  const matricula=document.getElementById('matriculaInput').value.trim();
+  if(!matricula){showStatus('Informe a matrícula.');return}
+  const btn=document.getElementById('btnBuscar');btn.disabled=true;btn.textContent='Consultando...';
+  try{
+    const data=await api('consultar',{matricula});
+    const lista=document.getElementById('listaAlunos');
+    if(!data.alunos.length){
+      lista.innerHTML='<div class="status">Nenhum pedido de fardamento encontrado para esta matrícula.</div>';
+    }else{
+      lista.innerHTML=data.alunos.map(a=>`<div class="aluno-block"><div class="aluno-head">${a.nome}<small>${a.turma||''}</small></div>${a.pedidos.map(pedidoRowHtml).join('')}</div>`).join('');
+    }
+    document.getElementById('stepBusca').classList.add('hide');
+    document.getElementById('stepResultado').classList.remove('hide');
+  }catch(e){showStatus(e.message)}
+  finally{btn.disabled=false;btn.textContent='Consultar'}
+}
+function voltar(){
+  document.getElementById('matriculaInput').value='';
+  document.getElementById('stepResultado').classList.add('hide');
+  document.getElementById('stepBusca').classList.remove('hide');
+  hideStatus();
+}
+</script>
+</body>
+</html>

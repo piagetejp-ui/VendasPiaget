@@ -1,5 +1,19 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.90 — 23/12/2026
+
+Base: **RC2.7.89**.
+
+### Novo: lotes de produção de fardamento + consulta pública por matrícula
+
+- **Marcar entregue direto no perfil do aluno**: o pedido de farda já aparecia na aba "Pedidos" do perfil do aluno, mas só dava pra "Detalhar" — agora tem um botão "Marcar entregue" ali mesmo, sem precisar ir na tela separada de Fardas.
+- **Lotes de produção**: na tela de Fardas, novo botão "Fazer pedido à fábrica" — você seleciona os pedidos que estão "aguardando produção" (já vêm marcados, do mais antigo pro mais novo) e confirma. Eles viram "Em produção" juntos, como um lote só. Quando a fábrica entrega, um clique em "Recebi da fábrica" no lote inteiro já marca todos os pedidos daquele lote como "Disponível para retirada" de uma vez. O que ainda não entrou em nenhum lote continua "aguardando produção" normalmente. Isso não mexe em nada do controle de estoque físico que já existia — pedido que já tem farda pronta em estoque continua indo direto pra "reservado" sem passar por lote nenhum.
+- **Página pública de consulta** (`fardamento.html`): o responsável digita a matrícula e vê os pedidos de farda de todos os filhos vinculados àquela família, com status simplificado — "Aguardando pagamento", "Em preparação" (cobre reservado/aguardando produção/em produção, sem expor a mecânica interna de lote pro pai), "Disponível para retirada" e "Entregue". Pedidos cancelados não aparecem. Mesmo padrão de segurança já usado na confirmação pública de eventos (limite de tentativas, só mostra nome/turma/status, nada de saldo ou dado sensível).
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova (a consulta pública entra como uma ação a mais dentro do dispatcher já existente).
+- Firestore Rules byte a byte iguais à RC2.7.89 (a regra coringa para a equipe já cobre a nova coleção `lotes_producao_farda`).
+
 ## 1.6.0-rc2.7.89 — 07/12/2026
 
 Base: **RC2.7.88**.
