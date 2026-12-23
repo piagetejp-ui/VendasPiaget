@@ -1,5 +1,21 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.92 — 23/12/2026
+
+Base: **RC2.7.91**.
+
+### Correção importante: a tela de Fardas estava presa numa função que nunca era chamada
+
+- As duas atualizações anteriores (RC2.7.90 — lotes de produção, RC2.7.91 — botão "Zerar fardas") editaram a função `renderFardas()`, mas essa função é **sobrescrita** por uma versão mais nova do sistema que unificou "Fardas" dentro da tela **Pedidos** (filtro "Fardamento"). Resultado: nenhum dos botões novos aparecia de verdade — a tela que o usuário via era sempre a antiga, sem as mudanças.
+- Corrigido levando os botões e a lista de lotes para o lugar certo: agora, dentro de **Pedidos → Fardamento**, aparecem "Fazer pedido à fábrica", "Zerar fardas (começar do zero)" e os lotes em aberto com "Recebi da fábrica".
+- De quebra, encontrei e corrigi dois problemas reais que só apareceriam quando alguém usasse "Zerar fardas" de verdade: a lista de Pedidos (a de verdade, que todo mundo usa) não escondia os pedidos arquivados — ou seja, zerar não ia esconder nada na tela principal. E marcar um pedido de farda como "entregue" direto da lista de Pedidos pulava para o perfil do aluno sem querer, em vez de só atualizar a lista — agora atualiza a lista quando acionado dali.
+- Também adicionado: botão "Marcar entregue" direto nas linhas de fardamento dentro da lista de Pedidos (já existia no perfil do aluno; agora existe nos dois lugares).
+- Nenhuma mudança na lógica de dados (lotes, status, arquivamento) — ela já estava certa, só não estava ligada na tela certa.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.91.
+
 ## 1.6.0-rc2.7.91 — 23/12/2026
 
 Base: **RC2.7.90**.
