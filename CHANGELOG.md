@@ -1,5 +1,19 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.91 — 23/12/2026
+
+Base: **RC2.7.90**.
+
+### Novo: "Zerar fardas" para recomeçar o controle do zero
+
+- O modelo antigo de farda não foi tratado como "pedido" no sentido novo (produção/reserva/entrega) — vai ser vendido como saldão direto na secretaria, fora do sistema. Pra começar o controle novo (lotes, "aguardando entrega" etc.) do zero, a tela de Fardas ganhou o botão **"Zerar fardas (começar do zero)"**.
+- O que ele faz: **arquiva** todos os pedidos de farda atuais (somem das listas e dos lotes novos, mas continuam guardados no sistema — nada é apagado, inclusive pedidos já pagos/entregues, que são registro financeiro) e **zera as quantidades** de estoque/produção de todas as variações de farda já cadastradas (os modelos e tamanhos continuam cadastrados, só os números voltam a 0). Pode rodar de novo sem problema — só arquiva o que ainda não tinha sido arquivado.
+- A ideia de deixar a página de cadastro de produto/tamanho/preço mais simples ainda não foi feita — aguardando a lista de produtos que serão cadastrados, pra entender se o preço precisa ser por tamanho (hoje é só um preço infantil + um preço adulto por modelo) antes de desenhar a tela certa.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.90.
+
 ## 1.6.0-rc2.7.90 — 23/12/2026
 
 Base: **RC2.7.89**.
