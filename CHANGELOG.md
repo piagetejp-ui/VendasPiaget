@@ -1,5 +1,24 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.94 — 28/12/2026
+
+Base: **RC2.7.93**.
+
+### Fardamento com vários produtos (camisa, regata, short, casaco, calça...), cada um com tamanhos e cores próprios
+
+- Até aqui, fardamento era um produto único e fixo ("Camisa de farda"), configurado num lugar separado da tela de Pedidos. Agora, fardamento funciona pelo **Catálogo**, igual a "evento": cada produto novo (ex: "Camisa regata") é cadastrado com nome, lista de tamanhos e, se precisar, lista de cores — e cada combinação de tamanho × cor vira uma variação com preço, estoque e fila de produção próprios. O produto legado "Camisa de farda" continua funcionando exatamente como antes, sem nenhuma mudança de comportamento.
+- **Os três jeitos de vender passam a funcionar para qualquer produto novo, e sempre em acordo entre si** (mesmo motor de cálculo de preço/estoque no servidor para os três):
+  - Venda presencial na secretaria (escolhe o produto no catálogo, depois tamanho/cor);
+  - Link de venda online que a secretaria gera e envia (agora pergunta qual produto antes de perguntar tamanho/cor);
+  - Página pública por matrícula (`fardamento.html`), sem precisar entrar no Meu Piaget — o responsável digita a matrícula, escolhe os produtos/tamanhos/cores e paga online. Mesmo mecanismo de segurança já usado e testado na página pública do evento (token de curta duração assinado pelo servidor, que só autoriza cobrar os próprios filhos daquela família).
+- O botão **"Zerar fardas"** saiu da tela de Pedidos e agora mora dentro do editor de cada produto, no Catálogo — e passou a zerar só aquele produto (pedidos e estoque), nunca mais todos de uma vez. Isso evita que zerar um produto novo apague sem querer o histórico de outro.
+- Corrigidos de passagem dois pontos que ficariam arriscados assim que mais de um produto de farda existisse: (1) o servidor tinha uma regra que descartava a cor de qualquer tamanho que não fosse um dos tamanhos adultos fixos do produto legado (P/M/G/GG/XGG), o que apagaria a separação por cor dos produtos novos; (2) "Receber produção" do produto legado combinava pedidos pendentes só por tamanho e modelo, sem checar o produto — agora também confere o produto, para não misturar produção de produtos diferentes que coincidam no rótulo do tamanho.
+- **Fica para depois, combinado com a escola**: a compra de fardamento pelo Meu Piaget logado (tela do responsável já autenticado) continua mostrando só o produto legado. A compra sem login pela página pública já cobre os produtos novos; estender a tela logada é um próximo passo, se precisar.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.93.
+
 ## 1.6.0-rc2.7.93 — 23/12/2026
 
 Base: **RC2.7.92**.

@@ -1,9 +1,51 @@
-/* Consulta pública do status de pedidos de fardamento - sem login no Meu Piaget.
-   O responsável identifica a família digitando a matrícula de um dos filhos (número
-   difícil de adivinhar, ao contrário de nome/turma). Devolve só nome, turma e o status
-   simplificado dos pedidos de farda (nada de saldo, CPF ou outro dado sensível). */
-const { initFirebase, json, parseBody } = require('../server/_utils');
-const { normalizeMatricula, studentsForResponsible, enforceAccessRateLimit } = require('../server/_family-utils');
+/* Consulta e compra pública de fardamento - sem login no Meu Piaget, mesmo padrão do
+   evento-publico.js: o responsável identifica a família pela matrícula de um dos filhos
+   (número difícil de adivinhar, ao contrário de nome/turma); o servidor devolve só nome e
+   turma dos irmãos e um token de curta duração, assinado pelo servidor, que autoriza
+   comprar fardamento exatamente para aqueles alunos - isso evita que alguém gere cobrança
+   para um aluno que não é da sua família. O preço final de cada variação é sempre
+   recalculado no servidor a partir do estoque, nunca aceito do cliente. */
+const { initFirebase, json, parseBody, nowIso, buildCheckoutOperation, createCheckoutLink, loadCatalogItemMap, uniformStockId } = require('../server/_utils');
+const { normalizeMatricula, studentsForResponsible, enforceAccessRateLimit, randomToken, tokenHash } = require('../server/_family-utils');
+
+const TOKEN_TTL_MINUTOS = 20;
+const LEGACY_ID = 'item_farda_camisa_padrao';
+
+function cents(v) { const n = Number(v || 0); return Number.isFinite(n) ? Math.round(n) : 0; }
+
+function tamanhos(item) { return Array.isArray(item.tamanhosInfantis) ? item.tamanhosInfantis.map(x => String(x).trim()).filter(Boolean) : []; }
+function cores(item) { return Array.isArray(item.cores) ? item.cores.map(x => String(x).trim()).filter(Boolean) : []; }
+function variacoesDoItem(item) {
+  const tam = tamanhos(item), cor = cores(item);
+  return cor.length ? tam.flatMap(t => cor.map(c => ({ tamanho: t, cor: c }))) : tam.map(t => ({ tamanho: t, cor: '' }));
+}
+
+async function produtosFardamentoPublicos(db) {
+  const catalogMap = await loadCatalogItemMap(db);
+  const itens = [...catalogMap.values()].filter(x => x.tipoOperacional === 'fardamento' && x.ativo !== false && x.canais?.portalResponsavel === true);
+  const out = [];
+  for (const item of itens) {
+    const variacoes = variacoesDoItem(item);
+    if (!variacoes.length) continue;
+    const modelId = item.legacyUniformModelId || item.id;
+    const comVariacoes = await Promise.all(variacoes.map(async v => {
+      const sid = uniformStockId(modelId, v.tamanho, v.cor);
+      const snap = await db.collection('estoques').doc(sid).get();
+      const s = snap.exists ? snap.data() : {};
+      if (!s?.configurado) return null;
+      const precoCentavos = cents(s.precoCentavos);
+      if (precoCentavos <= 0) return null;
+      const disponivel = Math.max(0, cents(s.quantidadeFisica) - cents(s.quantidadeReservada));
+      return { tamanho: v.tamanho, cor: v.cor, precoCentavos, disponivel };
+    }));
+    const prontas = comVariacoes.filter(Boolean);
+    if (prontas.length) out.push({ id: item.id, nome: item.nome || 'Fardamento', descricao: item.descricao || '', variacoes: prontas });
+  }
+  return out;
+}
+
+module.exports.produtosFardamentoPublicos = produtosFardamentoPublicos;
+module.exports.LEGACY_ID = LEGACY_ID;
 
 function statusEntregaPublicoV1(o = {}) {
   const atendimento = String(o.statusAtendimento || '').toLowerCase();
@@ -53,6 +95,79 @@ module.exports = async function handler(req, res) {
       }));
 
       return json(res, 200, { ok: true, alunos: alunos.filter(a => a.pedidos.length) });
+    }
+
+    if (acao === 'listar_produtos') {
+      const produtos = await produtosFardamentoPublicos(db);
+      return json(res, 200, { ok: true, produtos });
+    }
+
+    if (acao === 'buscar_familia') {
+      await enforceAccessRateLimit(db, req, 'fardamento_busca_matricula', { limit: 20, windowMinutes: 10 });
+      const matricula = normalizeMatricula(body.matricula);
+      if (!matricula) return json(res, 400, { ok: false, error: 'Informe a matrícula do aluno.' });
+      const alunoSnap = await db.collection('alunos').where('matricula', '==', matricula).limit(1).get();
+      if (!alunoSnap.docs.length) return json(res, 404, { ok: false, error: 'Matrícula não encontrada. Confira o número e tente novamente.' });
+      const aluno = { id: alunoSnap.docs[0].id, ...alunoSnap.docs[0].data() };
+      if (aluno.ativo === false) return json(res, 404, { ok: false, error: 'Matrícula não encontrada. Confira o número e tente novamente.' });
+      const responsavelId = String(aluno.responsavelFinanceiroId || aluno.contaFinanceiraId || '');
+      let irmaos = [aluno];
+      if (responsavelId) {
+        try { const found = await studentsForResponsible(db, responsavelId); if (found.length) irmaos = found; } catch (_) { /* mantém só o próprio aluno */ }
+      }
+      const alunos = irmaos.map(a => ({ id: a.id, nome: a.nome || 'Aluno', turma: a.turma || '' }));
+      let responsavelNome = aluno.responsavelFinanceiro || 'Responsável';
+      if (responsavelId) {
+        try { const rs = await db.collection('responsaveis_financeiros').doc(responsavelId).get(); if (rs.exists && rs.data()?.nome) responsavelNome = rs.data().nome; } catch (_) { /* mantém o nome do aluno */ }
+      }
+      let compradorSugerido = null;
+      for (const a of alunos) {
+        try {
+          const dp = await db.collection('dados_pagamento_responsavel').doc(a.id).get();
+          if (dp.exists && dp.data()?.customer?.name) { compradorSugerido = dp.data().customer; break; }
+        } catch (_) { /* segue sem sugestão */ }
+      }
+      const token = randomToken(24), tokenRef = db.collection('compras_fardamento_tokens').doc();
+      const expiraEm = new Date(Date.now() + TOKEN_TTL_MINUTOS * 60000).toISOString();
+      await tokenRef.set({
+        id: tokenRef.id, alunoBuscadoNome: aluno.nome || null,
+        alunoIds: alunos.map(a => a.id), tokenHash: tokenHash(token),
+        usado: false, criadoEm: nowIso(), expiraEm
+      });
+      return json(res, 200, { ok: true, tokenId: tokenRef.id, token, expiraEm, responsavelNome, alunoBuscadoNome: aluno.nome || null, alunos, compradorSugerido });
+    }
+
+    if (acao === 'gerar_cobranca') {
+      await enforceAccessRateLimit(db, req, 'fardamento_gerar_cobranca', { limit: 15, windowMinutes: 10 });
+      const tokenId = String(body.tokenId || ''), token = String(body.token || '');
+      const selecoes = Array.isArray(body.itens) ? body.itens : [];
+      if (!tokenId || !token || !selecoes.length) return json(res, 400, { ok: false, error: 'Selecione ao menos um item para comprar.' });
+      const tokenRef = db.collection('compras_fardamento_tokens').doc(tokenId);
+      const tokenSnap = await tokenRef.get();
+      if (!tokenSnap.exists) return json(res, 400, { ok: false, error: 'Esta compra expirou. Busque novamente pela matrícula.' });
+      const t = tokenSnap.data() || {};
+      const tokenValido = !t.usado && t.tokenHash === tokenHash(token) && t.expiraEm && new Date(t.expiraEm) > new Date();
+      if (!tokenValido) return json(res, 400, { ok: false, error: 'Esta compra expirou. Busque novamente pela matrícula.' });
+      const autorizados = new Set((t.alunoIds || []).map(String));
+      const itens = [];
+      for (const sel of selecoes) {
+        const alunoId = String(sel.alunoId || '');
+        if (!autorizados.has(alunoId)) return json(res, 403, { ok: false, error: 'Seleção inválida para esta compra.' });
+        const catalogoItemId = String(sel.catalogoItemId || ''), quantidade = Math.max(1, Math.min(10, Math.round(Number(sel.quantidade || 1))));
+        if (!catalogoItemId) return json(res, 400, { ok: false, error: 'Item de fardamento inválido.' });
+        itens.push({ tipo: 'catalogo_item', catalogoItemId, alunoId, quantidade, metadados: { tamanho: sel.tamanho || '', modelo: sel.cor || sel.modelo || '' } });
+      }
+      await tokenRef.set({ usado: true, usadoEm: nowIso() }, { merge: true });
+      const op = await buildCheckoutOperation(db, {
+        tipo: 'venda_online_secretaria',
+        alunoId: itens[0].alunoId,
+        itens,
+        customer: body.customer || {},
+        subjectOverride: t.alunoBuscadoNome ? `Família de ${t.alunoBuscadoNome}` : undefined,
+        criadoPorId: 'fardamento_publico', criadoPorNome: 'Página pública de fardamento', criadoPorPerfil: 'responsavel'
+      });
+      const resultado = await createCheckoutLink(db, req, op, {});
+      return json(res, 200, { ok: true, checkoutUrl: resultado.checkout_url, orderNsu: resultado.order_nsu });
     }
 
     return json(res, 400, { ok: false, error: 'Ação inválida.' });
