@@ -7,8 +7,8 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="application-version" content="1.6.0-rc2.7.93">
-<title>Acompanhar fardamento — Escola Piaget</title>
+<meta name="application-version" content="1.6.0-rc2.7.94">
+<title>Fardamento — Escola Piaget</title>
 <meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Escola Piaget">
@@ -56,6 +56,24 @@ input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);borde
 .tag-pronto-retirada{color:#fff;background:var(--laranja)}
 .tag-entregue{color:var(--ok);background:#dcfce7}
 .btn-voltar{width:auto;padding:10px 16px;margin-top:14px}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tab-btn{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:700;font-size:.88rem;font-family:inherit}
+.tab-btn.active{background:var(--azul);color:#fff;border-color:var(--azul)}
+.orange{background:var(--laranja);color:#fff}
+input[type=email],input[type=tel]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit}
+.produto-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.produto-card h3{margin:0 0 10px;color:var(--azul);font-size:1.05rem}
+.variacoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.variacao-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.88rem}
+.variacao-btn.selected{border-color:var(--azul);background:#eef2f7;color:var(--azul)}
+.variacao-btn.sememestoque{opacity:.7}
+.variacao-btn small{display:block;font-weight:600;color:var(--muted)}
+select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+.produto-actions{display:flex;gap:8px;align-items:flex-end}
+.produto-actions .fg{flex:1;margin-bottom:0}
+.produto-actions .btn{width:auto;padding:12px 16px;white-space:nowrap}
+.carrinho-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.carrinho-row span.rem{color:var(--err);font-weight:800;cursor:pointer}
 @media(max-width:560px){body{display:block}.card{width:100%;border-radius:20px}.body,.top{padding:20px 17px}.pedido-row{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
@@ -63,35 +81,89 @@ input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);borde
 <div class="card">
   <div class="top">
     <div class="brand"><img src="/assets/logo-piaget-icon-v152.png" alt="Símbolo da Escola Piaget"><span>Escola Piaget</span></div>
-    <div class="bar"></div><h1>Acompanhar fardamento</h1><p class="muted">Veja o status do pedido de farda pela matrícula do aluno.</p>
+    <div class="bar"></div><h1>Fardamento</h1><p class="muted">Compre ou acompanhe o pedido de farda pela matrícula do aluno.</p>
+    <div class="tabs" id="tabsNav">
+      <button type="button" class="tab-btn active" onclick="mostrarAba('comprar')">Comprar</button>
+      <button type="button" class="tab-btn" onclick="mostrarAba('consultar')">Acompanhar pedido</button>
+    </div>
   </div>
   <div class="body">
     <div id="globalStatus" class="status err hide"></div>
 
-    <div id="stepBusca" class="step">
-      <div class="fg"><label for="matriculaInput">Matrícula do aluno</label><input type="text" id="matriculaInput" inputmode="numeric" placeholder="Número da matrícula"></div>
-      <button class="btn primary" id="btnBuscar" onclick="consultar()">Consultar</button>
+    <div id="tabConsultar" class="step hide">
+      <div id="stepBusca" class="step">
+        <div class="fg"><label for="matriculaInput">Matrícula do aluno</label><input type="text" id="matriculaInput" inputmode="numeric" placeholder="Número da matrícula"></div>
+        <button class="btn primary" id="btnBuscar" onclick="consultar()">Consultar</button>
+      </div>
+
+      <div id="stepResultado" class="step hide">
+        <div id="listaAlunos"></div>
+        <button class="btn light btn-voltar" onclick="voltar()">Consultar outra matrícula</button>
+      </div>
+      <p class="muted" style="font-size:.8rem;margin-top:18px">Esta página só mostra pedidos de fardamento vinculados à matrícula informada.</p>
     </div>
 
-    <div id="stepResultado" class="step hide">
-      <div id="listaAlunos"></div>
-      <button class="btn light btn-voltar" onclick="voltar()">Consultar outra matrícula</button>
-    </div>
+    <div id="tabComprar" class="step">
+      <div id="stepCompraBusca" class="step">
+        <p class="muted">Digite a <strong>matrícula</strong> de um dos seus filhos para identificar a família antes de comprar.</p>
+        <div class="fg"><label for="compraMatriculaInput">Matrícula do aluno</label><input type="text" id="compraMatriculaInput" inputmode="numeric" placeholder="Número da matrícula"></div>
+        <button class="btn primary" id="btnCompraBuscar" onclick="buscarFamiliaCompra()">Buscar</button>
+      </div>
 
-    <p class="muted" style="font-size:.8rem;margin-top:18px">Esta página só mostra pedidos de fardamento vinculados à matrícula informada.</p>
+      <div id="stepCarrinho" class="step hide">
+        <p class="muted">Família de <strong id="compraFamiliaNome"></strong>. Escolha o produto, o tamanho/cor, a quantidade e para qual aluno é.</p>
+        <div id="listaProdutos"></div>
+
+        <div id="carrinhoBox" class="hide">
+          <h3 style="color:var(--azul);margin:18px 0 8px">Carrinho</h3>
+          <div id="carrinhoItens"></div>
+          <div class="valor-box"><span>Valor total</span><strong id="valorTotal">R$ 0,00</strong></div>
+        </div>
+
+        <div class="fg"><label>Seu nome</label><input type="text" id="compradorNome"></div>
+        <div class="fg"><label>E-mail</label><input type="email" id="compradorEmail"></div>
+        <div class="fg"><label>Telefone (com DDD)</label><input type="tel" id="compradorTelefone" placeholder="(11) 90000-0000"></div>
+        <div class="actions-row">
+          <button class="btn orange" id="btnPagarOnline" onclick="gerarCobrancaFarda()" disabled>Pagar agora online</button>
+          <button class="btn light" onclick="mostrarPagarSecretariaFarda()">Vou pagar na secretaria</button>
+        </div>
+        <button class="btn light btn-voltar" onclick="voltarCompra()">Consultar outra matrícula</button>
+      </div>
+
+      <div id="stepCompraSecretaria" class="step hide">
+        <div class="status ok"><strong>Combinado.</strong><br>Vá até a secretaria da escola e informe o nome do aluno e os itens escolhidos. O pagamento e a confirmação do pedido são feitos lá.</div>
+        <button class="btn light" onclick="voltarParaCarrinho()">Voltar</button>
+      </div>
+      <p class="muted" style="font-size:.8rem;margin-top:18px">Seus dados de identificação não são exibidos para outras famílias. Esta página só mostra o nome dos alunos vinculados à matrícula informada.</p>
+    </div>
   </div>
 </div>
 <script>
 const API_URL='/api/operacoes?modulo=fardamento-publico';
 function brl(centavos){return (Number(centavos||0)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
-function showStatus(msg){const el=document.getElementById('globalStatus');el.textContent=msg;el.classList.remove('hide')}
+function showStatus(msg,kind){const el=document.getElementById('globalStatus');el.textContent=msg;el.className='status '+(kind||'err');el.classList.remove('hide')}
 function hideStatus(){document.getElementById('globalStatus').classList.add('hide')}
 async function api(acao,payload){
   const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acao,...payload})});
   const data=await res.json().catch(()=>({ok:false,error:'Resposta inválida do servidor.'}));
-  if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível concluir a consulta.');
+  if(!res.ok||!data.ok)throw new Error(data.error||'Não foi possível concluir a operação.');
   return data;
 }
+function mostrarAba(aba){
+  document.getElementById('tabComprar').classList.toggle('hide',aba!=='comprar');
+  document.getElementById('tabConsultar').classList.toggle('hide',aba!=='consultar');
+  [...document.querySelectorAll('.tab-btn')].forEach((b,i)=>b.classList.toggle('active',(aba==='comprar')===(i===0)));
+  hideStatus();
+}
+function telefoneParaExibir(v){
+  let d=String(v||'').replace(/\D/g,'');
+  if(d.length>11&&d.startsWith('55'))d=d.slice(2);
+  if(d.length===11)return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+  if(d.length===10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return d;
+}
+
+/* ---- Aba Acompanhar pedido (consulta de status, como antes) ---- */
 const STATUS_LABEL={aguardando_pagamento:'Aguardando pagamento',em_preparacao:'Em preparação',pronto_retirada:'Disponível para retirada',entregue:'Entregue'};
 const STATUS_CLASS={aguardando_pagamento:'tag-aguardando-pagamento',em_preparacao:'tag-em-preparacao',pronto_retirada:'tag-pronto-retirada',entregue:'tag-entregue'};
 function pedidoRowHtml(p){
@@ -120,6 +192,98 @@ function voltar(){
   document.getElementById('stepResultado').classList.add('hide');
   document.getElementById('stepBusca').classList.remove('hide');
   hideStatus();
+}
+
+/* ---- Aba Comprar ---- */
+let produtos=[],familiaCompra=null,carrinho=[];
+function variacaoLabel(v){return v.cor?`${v.tamanho} · ${v.cor}`:v.tamanho}
+function produtoCardHtml(p,idx){
+  return `<div class="produto-card">
+    <h3>${p.nome}</h3>
+    <div class="variacoes">${p.variacoes.map((v,vi)=>`<button type="button" class="variacao-btn ${vi===0?'selected':''} ${v.disponivel<=0?'sememestoque':''}" id="varBtn_${idx}_${vi}" onclick="selecionarVariacao(${idx},${vi})"><span>${variacaoLabel(v)}</span><small>${brl(v.precoCentavos)}${v.disponivel<=0?' · sob encomenda':''}</small></button>`).join('')}</div>
+    <div class="produto-actions">
+      <div class="fg"><label>Para qual aluno</label><select id="alunoSelect_${idx}">${familiaCompra.alunos.map(a=>`<option value="${a.id}">${a.nome}</option>`).join('')}</select></div>
+      <div class="fg" style="max-width:90px"><label>Qtd.</label><input type="text" id="qtdInput_${idx}" value="1" inputmode="numeric"></div>
+      <button class="btn primary" onclick="adicionarAoCarrinho(${idx})">Adicionar</button>
+    </div>
+  </div>`;
+}
+function selecionarVariacao(produtoIdx,variacaoIdx){
+  produtos[produtoIdx]._selecionada=variacaoIdx;
+  document.querySelectorAll(`[id^="varBtn_${produtoIdx}_"]`).forEach(b=>b.classList.remove('selected'));
+  document.getElementById(`varBtn_${produtoIdx}_${variacaoIdx}`)?.classList.add('selected');
+}
+function adicionarAoCarrinho(produtoIdx){
+  const p=produtos[produtoIdx],vi=p._selecionada??0,v=p.variacoes[vi];
+  const alunoId=document.getElementById(`alunoSelect_${produtoIdx}`).value,aluno=familiaCompra.alunos.find(a=>a.id===alunoId);
+  const quantidade=Math.max(1,Math.min(10,parseInt(document.getElementById(`qtdInput_${produtoIdx}`).value||'1',10)||1));
+  carrinho.push({catalogoItemId:p.id,nome:p.nome,tamanho:v.tamanho,cor:v.cor,precoCentavos:v.precoCentavos,quantidade,alunoId,alunoNome:aluno?aluno.nome:''});
+  renderCarrinho();
+}
+function removerDoCarrinho(i){carrinho.splice(i,1);renderCarrinho()}
+function renderCarrinho(){
+  const box=document.getElementById('carrinhoBox'),host=document.getElementById('carrinhoItens');
+  if(!carrinho.length){box.classList.add('hide');document.getElementById('btnPagarOnline').disabled=true;return}
+  box.classList.remove('hide');
+  host.innerHTML=carrinho.map((c,i)=>`<div class="carrinho-row"><div class="pedido-info"><strong>${c.nome} — ${variacaoLabel(c)}</strong><span>${c.alunoNome} · ${c.quantidade} un. · ${brl(c.precoCentavos*c.quantidade)}</span></div><span class="rem" onclick="removerDoCarrinho(${i})">Remover</span></div>`).join('');
+  document.getElementById('valorTotal').textContent=brl(carrinho.reduce((s,c)=>s+c.precoCentavos*c.quantidade,0));
+  document.getElementById('btnPagarOnline').disabled=false;
+}
+async function carregarProdutos(){
+  const data=await api('listar_produtos',{});
+  produtos=data.produtos||[];
+  const host=document.getElementById('listaProdutos');
+  if(!produtos.length){host.innerHTML='<div class="status">Nenhum produto de fardamento disponível para compra online no momento. Procure a secretaria.</div>';return}
+  host.innerHTML=produtos.map(produtoCardHtml).join('');
+}
+async function buscarFamiliaCompra(){
+  hideStatus();
+  const matricula=document.getElementById('compraMatriculaInput').value.trim();
+  if(!matricula){showStatus('Informe a matrícula.');return}
+  const btn=document.getElementById('btnCompraBuscar');btn.disabled=true;btn.textContent='Buscando...';
+  try{
+    const data=await api('buscar_familia',{matricula});
+    familiaCompra=data;carrinho=[];
+    document.getElementById('compraFamiliaNome').textContent=data.alunoBuscadoNome||data.responsavelNome||'Aluno';
+    if(data.compradorSugerido){
+      document.getElementById('compradorNome').value=data.compradorSugerido.name||'';
+      document.getElementById('compradorEmail').value=data.compradorSugerido.email||'';
+      document.getElementById('compradorTelefone').value=telefoneParaExibir(data.compradorSugerido.phone_number);
+    }
+    await carregarProdutos();
+    renderCarrinho();
+    document.getElementById('stepCompraBusca').classList.add('hide');
+    document.getElementById('stepCarrinho').classList.remove('hide');
+  }catch(e){showStatus(e.message)}
+  finally{btn.disabled=false;btn.textContent='Buscar'}
+}
+function mostrarPagarSecretariaFarda(){
+  if(!carrinho.length){showStatus('Adicione ao menos um item ao carrinho.');return}
+  document.getElementById('stepCarrinho').classList.add('hide');
+  document.getElementById('stepCompraSecretaria').classList.remove('hide');
+}
+function voltarParaCarrinho(){
+  document.getElementById('stepCompraSecretaria').classList.add('hide');
+  document.getElementById('stepCarrinho').classList.remove('hide');
+}
+function voltarCompra(){
+  document.getElementById('compraMatriculaInput').value='';
+  familiaCompra=null;carrinho=[];
+  document.getElementById('stepCarrinho').classList.add('hide');
+  document.getElementById('stepCompraBusca').classList.remove('hide');
+  hideStatus();
+}
+async function gerarCobrancaFarda(){
+  hideStatus();
+  if(!carrinho.length){showStatus('Adicione ao menos um item ao carrinho.');return}
+  const customer={name:document.getElementById('compradorNome').value.trim(),email:document.getElementById('compradorEmail').value.trim(),phone_number:document.getElementById('compradorTelefone').value.trim()};
+  if(customer.name.length<3||!customer.email||!customer.phone_number){showStatus('Preencha nome, e-mail e telefone para gerar o pagamento.');return}
+  const btn=document.getElementById('btnPagarOnline');btn.disabled=true;btn.textContent='Gerando...';
+  try{
+    const itens=carrinho.map(c=>({alunoId:c.alunoId,catalogoItemId:c.catalogoItemId,tamanho:c.tamanho,cor:c.cor,quantidade:c.quantidade}));
+    const data=await api('gerar_cobranca',{tokenId:familiaCompra.tokenId,token:familiaCompra.token,itens,customer});
+    location.href=data.checkoutUrl;
+  }catch(e){showStatus(e.message);btn.disabled=false;btn.textContent='Pagar agora online'}
 }
 </script>
 </body>
