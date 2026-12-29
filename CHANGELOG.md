@@ -1,5 +1,19 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.98 — 29/12/2026
+
+Base: **RC2.7.97**.
+
+### Corrigido: estoque não zerava mesmo sem reserva real
+
+- Mesmo depois da RC2.7.97 corrigir "Marcar entregue" para dali em diante, quem já tinha entregas antigas feitas antes da correção continuava preso: a quantidade reservada guardada no estoque já estava desatualizada e a tela de editar preço/estoque ainda confiava cegamente nela.
+- Agora o editor de preço e estoque (produto legado "Camisa de farda" e os novos, igualmente) recalcula a reserva de verdade a partir dos pedidos de farda que realmente ainda estão com estoque reservado e não foram entregues nem cancelados — toda vez que abre e toda vez que salva. Reserva presa sem pedido real por trás se autocorrige sozinha, sem precisar do botão "Zerar".
+- Se existir mesmo um pedido pendente para aquela variação, o bloqueio continua valendo — e a mensagem agora mostra quantas unidades reais estão reservadas, em vez de um número genérico.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.97.
+
 ## 1.6.0-rc2.7.97 — 29/12/2026
 
 Base: **RC2.7.96**.
