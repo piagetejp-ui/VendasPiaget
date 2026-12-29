@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.114 — 29/12/2026
+
+Base: **RC2.7.113**.
+
+### Melhoria 6 de interface do relatório de 29/12: destacar peças pela turma do aluno
+
+- Não existia campo de turma associado a um produto de fardamento, mas já existia exatamente esse padrão para itens do tipo evento (turmas elegíveis, com checkboxes tirados dos próprios alunos cadastrados). Reaproveitado o mesmo padrão para fardamento em vez de inventar um mecanismo novo.
+- Editor do catálogo: produtos de fardamento agora mostram os mesmos checkboxes de turma. Nenhuma marcada = destacada para todas as turmas (igual ao evento).
+- Grade de produtos da venda: quando o aluno da operação tem turma cadastrada e o produto de fardamento tem turmas configuradas que incluem a turma do aluno, o botão do produto ganha uma borda verde e um selo "Turma X". É só destaque visual — não bloqueia nem esconde nenhum produto; qualquer aluno continua podendo comprar qualquer peça.
+- Escopo: só fardamento. Eventos continuam com seu próprio comportamento de turmas elegíveis inalterado (lá, restringe quem pode comprar — aqui, só destaca).
+
 ## 1.6.0-rc2.7.113 — 29/12/2026
 
 Base: **RC2.7.112**.
