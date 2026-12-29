@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.117 — 29/12/2026
+
+Base: **RC2.7.116**.
+
+### Ajuste pendente 2 do reteste de 29/12: página pública de fardamento - escolher cor antes do tamanho
+
+- A página pública de fardamento (`fardamento.html`, sem login) já agrupava as variações em blocos etários (Infantil/Juvenil, Adulto, Baby Look), mas dentro de cada bloco misturava cor e tamanho no mesmo botão — até 26 botões soltos para um produto com 13 tamanhos e 2 cores, como a Camisa Sport Básica.
+- Quando o produto tem mais de uma cor real (ex. Branco/Azul), a tela de detalhe agora mostra primeiro os botões de cor — igual ao padrão já usado na venda da secretaria — e só depois a grade de tamanhos agrupada por faixa etária, filtrada para a cor escolhida. Trocar de cor reconstrói a grade de tamanhos mantendo o agrupamento etário.
+- Produtos com só 1 cor real (incluindo a camisa legada, que não tem cor real nenhuma — só o pseudo-campo gênero) continuam sem o passo extra, exatamente como antes.
+- Vale para qualquer item de fardamento com mais de uma cor, não só a Sport Básica (ex. Polo Signature).
+
 ## 1.6.0-rc2.7.116 — 29/12/2026
 
 Base: **RC2.7.115**.
