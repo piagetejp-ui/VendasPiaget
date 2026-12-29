@@ -48,6 +48,8 @@ async function produtosFardamentoPublicos(db) {
     const prontas = comVariacoes.filter(Boolean);
     if (prontas.length) out.push({ id: item.id, nome: item.nome || 'Fardamento', descricao: item.descricao || '', variacoes: prontas });
   }
+  // Modelos novos primeiro; o modelo legado ("Camisa de farda") vai sempre por último na lista.
+  out.sort((a, b) => (a.id === 'item_farda_camisa_padrao' ? 1 : 0) - (b.id === 'item_farda_camisa_padrao' ? 1 : 0));
   return out;
 }
 
