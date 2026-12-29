@@ -1,5 +1,14 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.104 — 29/12/2026
+
+Base: **RC2.7.103**.
+
+### Correção 1.2 do teste de 29/12: pedido de farda gravava a cor como "Masculino"
+
+- Em **Pedidos > Fardamento**, a lista e o "Detalhar" mostravam "Masculino" para qualquer variação de produto novo que não fosse literalmente "feminino" — por exemplo, "M Baby Look · Azul" aparecia como "M Baby Look · Masculino". O campo em si sempre esteve certo (venda, Detalhar e página dos pais já mostravam "azul" certo); só o rótulo dessa tela aplicava a lógica antiga de gênero da camisa legada a qualquer produto.
+- Agora só aplica "Masculino"/"Feminino / Baby Look" nos pedidos da camisa legada; para os produtos novos, mostra a cor como está gravada.
+
 ## 1.6.0-rc2.7.103 — 29/12/2026
 
 Base: **RC2.7.102**.
