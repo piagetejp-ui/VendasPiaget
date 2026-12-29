@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.110 — 29/12/2026
+
+Base: **RC2.7.109**.
+
+### Melhoria 2 de interface do relatório de 29/12: agrupar os tamanhos em blocos
+
+- A grade de tamanhos dentro de cada cor (já separada pela melhoria 1) agora é subdividida em até três blocos com título: **Infantil / Juvenil** (tamanhos numéricos tipo idade, ex. 4, 8 anos), **Adulto** (P/M/G/GG/EXGG sem Baby Look) e **Baby Look** (tamanhos com "Baby Look" no próprio texto, usado pelos produtos novos). Blocos vazios não aparecem; se só sobrar um bloco, a grade continua lisa, sem título, como antes.
+- A Camisa Modelo antigo não guarda "Baby Look" no tamanho — guarda no campo cor (feminino/masculino). O classificador cobre os dois esquemas, então o mesmo agrupamento funciona tanto para ela quanto para os produtos novos.
+- Aplicado nos dois seletores da secretaria (venda presencial e venda online) e na página pública de fardamento, que lista tanto a camisa legada quanto produtos novos habilitados para compra pelos pais.
+- Efeito colateral corrigido de graça: desde a correção 1.6 (RC2.7.108), "M Baby Look" aparecia todo maiúsculo ("M BABY LOOK") na normalização de exibição do tamanho. Agora preserva a capitalização correta ("M Baby Look"), sem alterar o comportamento já existente para idades e EXGG.
+
 ## 1.6.0-rc2.7.109 — 29/12/2026
 
 Base: **RC2.7.108**.

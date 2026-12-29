@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="application-version" content="1.6.0-rc2.7.109">
+<meta name="application-version" content="1.6.0-rc2.7.110">
 <title>Fardamento — Escola Piaget</title>
 <meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
 <meta property="og:type" content="website">
@@ -67,7 +67,10 @@ input[type=email],input[type=tel]{width:100%;padding:12px 14px;border:1px solid 
 .produto-btn{border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px 14px;font-family:inherit;cursor:pointer;flex:1;min-width:140px;text-align:center}
 .produto-btn strong{display:block;color:var(--azul);font-size:1rem}
 .produto-btn span{display:block;color:var(--muted);font-size:.82rem;margin-top:4px}
-.variacoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.variacoes{margin-bottom:10px}
+.variacoes-grupo{margin-bottom:10px}
+.variacoes-grupo-titulo{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
+.variacoes-grupo-botoes{display:flex;flex-wrap:wrap;gap:8px}
 .variacao-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.88rem}
 .variacao-btn.selected{border-color:var(--azul);background:#eef2f7;color:var(--azul)}
 .variacao-btn.sememestoque{opacity:.7}
@@ -226,10 +229,35 @@ function sizeLabel(s){
   if(m)return `${m[1].padStart(2,'0')} ANOS`;
   m=s.match(/^0*(\d{1,2})$/);
   if(m&&Number(m[1])>=1&&Number(m[1])<=17)return `${m[1].padStart(2,'0')} ANOS`;
+  m=s.match(/^([a-z]+)\s*baby\s*look$/i);
+  if(m)return `${m[1].toUpperCase()} Baby Look`;
   const up=s.toUpperCase();
   return up==='XGG'?'EXGG':up;
 }
 function variacaoLabel(v){if(!v.cor)return sizeLabel(v.tamanho);const corLabel=v.cor==='feminino'?'Feminino / Baby Look':v.cor==='masculino'?'Masculino':v.cor;return `${sizeLabel(v.tamanho)} · ${corLabel}`}
+/* Agrupa em blocos (Infantil/Juvenil, Adulto, Baby Look), como a camisa legada já faz na
+   venda online da secretaria. Baby Look vem do sufixo no tamanho (produtos novos) ou do
+   campo cor==='feminino' (camisa legada, que não guarda "Baby Look" no tamanho). */
+function variacaoGrupoV1(v){
+  const cor=String(v.cor||'').toLowerCase();
+  if(cor==='feminino')return 'baby_look';
+  if(cor==='masculino')return 'adulto';
+  const tam=String(v.tamanho||'').trim();
+  if(/baby *look/i.test(tam))return 'baby_look';
+  if(/^0*\d{1,2}(\s*anos?)?$/i.test(tam))return 'juvenil';
+  return 'adulto';
+}
+const VARIACAO_GRUPO_LABELS_V1={juvenil:'Infantil / Juvenil',adulto:'Adulto',baby_look:'Baby Look'};
+const VARIACAO_GRUPO_ORDEM_V1=['juvenil','adulto','baby_look'];
+function variacaoBtnHtml(v,vi,selecionada){
+  return `<button type="button" class="variacao-btn ${vi===selecionada?'selected':''} ${v.disponivel<=0?'sememestoque':''}" id="varBtn_${vi}" onclick="selecionarVariacao(${vi})"><span>${variacaoLabel(v)}</span><small>${brl(v.precoCentavos)}${v.disponivel<=0?' · sob encomenda':''}</small></button>`;
+}
+function variacoesHtml(variacoes,selecionada){
+  const withIdx=variacoes.map((v,vi)=>({v,vi}));
+  const grupos=VARIACAO_GRUPO_ORDEM_V1.map(g=>({label:VARIACAO_GRUPO_LABELS_V1[g],items:withIdx.filter(x=>variacaoGrupoV1(x.v)===g)})).filter(g=>g.items.length);
+  if(grupos.length<=1)return `<div class="variacoes-grupo-botoes">${withIdx.map(({v,vi})=>variacaoBtnHtml(v,vi,selecionada)).join('')}</div>`;
+  return grupos.map(g=>`<div class="variacoes-grupo"><div class="variacoes-grupo-titulo">${g.label}</div><div class="variacoes-grupo-botoes">${g.items.map(({v,vi})=>variacaoBtnHtml(v,vi,selecionada)).join('')}</div></div>`).join('');
+}
 function precoFaixaHtml(p){
   const precos=p.variacoes.map(v=>v.precoCentavos),min=Math.min(...precos),max=Math.max(...precos);
   return min===max?brl(min):`${brl(min)} a ${brl(max)}`;
@@ -243,7 +271,7 @@ function selecionarProduto(idx){
   p._selecionada=p.variacoes.findIndex(v=>v.disponivel>0);
   if(p._selecionada<0)p._selecionada=0;
   document.getElementById('detalheNome').textContent=p.nome;
-  document.getElementById('detalheVariacoes').innerHTML=p.variacoes.map((v,vi)=>`<button type="button" class="variacao-btn ${vi===p._selecionada?'selected':''} ${v.disponivel<=0?'sememestoque':''}" id="varBtn_${vi}" onclick="selecionarVariacao(${vi})"><span>${variacaoLabel(v)}</span><small>${brl(v.precoCentavos)}${v.disponivel<=0?' · sob encomenda':''}</small></button>`).join('');
+  document.getElementById('detalheVariacoes').innerHTML=variacoesHtml(p.variacoes,p._selecionada);
   document.getElementById('detalheAlunoSelect').innerHTML=familiaCompra.alunos.map(a=>`<option value="${a.id}">${a.nome}</option>`).join('');
   document.getElementById('detalheQtdInput').value='1';
   document.getElementById('produtosGrid').classList.add('hide');
