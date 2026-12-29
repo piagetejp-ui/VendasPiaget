@@ -1,5 +1,19 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.95 — 29/12/2026
+
+Base: **RC2.7.94**.
+
+### Produto legado de fardamento agora pode ser renomeado
+
+- O produto "Camisa de farda" (o cadastro original, único, de antes desta rodada de fardamento com vários produtos) não tinha nenhum campo para mudar o nome — ficava fixo em todo lugar do sistema. Agora o editor desse produto, no Catálogo, tem um campo "Nome do produto": dá para renomear (por exemplo, para "Camisa modelo antigo") em vez de apagar o cadastro e perder o histórico de pedidos e estoque.
+- O novo nome passa a valer em todos os lugares que antes mostravam o texto fixo: título do editor, venda presencial, link de venda online gerado pela secretaria, portal do responsável e o nome salvo em cada pedido novo. Pedidos já feitos mantêm o nome que tinham na hora da compra.
+- Nenhuma mudança de preço, estoque ou checkout — só o rótulo passou a ser editável.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.94.
+
 ## 1.6.0-rc2.7.94 — 28/12/2026
 
 Base: **RC2.7.93**.
