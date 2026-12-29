@@ -1,5 +1,18 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.99 — 29/12/2026
+
+Base: **RC2.7.98**.
+
+### Sem pagamento confirmado, sem obrigação de entrega
+
+- Conferido: nenhum dos fluxos de criação de pedido de farda (Meu Piaget, secretaria online, secretaria presencial) reserva estoque físico antes do pagamento ser confirmado — isso já era assim. Um pedido antigo relatado pelo usuário, ainda "aguardando pagamento" mas com 1 unidade reservada, era dado anterior a essa regra.
+- Faltava um jeito de liberar essa reserva presa sem marcar o pedido como entregue. Corrigido: em "Alterar estado" (usada também em "Detalhar" → "Atualizar atendimento"), escolher qualquer estado que não seja "Reservado em estoque" nem "Pronto para retirada" — inclusive "Aguardando pagamento" de novo — libera a unidade reservada na hora, sem mexer no pagamento.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.98.
+
 ## 1.6.0-rc2.7.98 — 29/12/2026
 
 Base: **RC2.7.97**.
