@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.108 — 29/12/2026
+
+Base: **RC2.7.107**.
+
+### Correção 1.6 do teste de 29/12: detalhes de exibição
+
+- **R$ com ponto em vez de vírgula**: em algumas telas (saldo do aluno, linhas da revisão da venda), valores apareciam como "R$ 52.00" em vez de "R$ 52,00", mesmo o cabeçalho mostrando certo. A causa não é um erro de digitação no código: `toLocaleString('pt-BR')` depende dos dados de localidade do navegador, que em alguns celulares vêm incompletos e fazem o separador decimal cair para ponto. A formatação de moeda (`fmt`/`brl`) agora é calculada na mão, sem depender do navegador, garantindo "R$ 1.234,56" sempre.
+- **"Infinity disponível(is)"**: aparecia no seletor de Cantina e produtos do fluxo guiado antigo para produtos sem controle de estoque. Esse caminho já ficou inacessível desde a correção 1.1 (RC2.7.103); mesmo assim, corrigida por segurança a função compartilhada de status de estoque, que agora mostra "Sem controle de estoque" em vez do número.
+- **Nomes de tamanho inconsistentes** ("4 Anos"/"8 anos"/"04 ANOS"/"4", "XGG" vs "EXGG"): por decisão combinada, padronizada só a **exibição** (nunca os dados salvos ou as chaves de estoque, que pedidos existentes já referenciam). Uma função única de normalização agora é usada em todo lugar que mostra o tamanho ao usuário: lista e detalhe de pedidos, pedidos dos pais, relatório de pedidos em PDF, catálogo de fardamento e página pública.
+- **Pedido antigo lançado manualmente sem tamanho** (ex.: lançamentos retroativos da secretaria): aparecia para os pais como "Não informado · 2 un." sem contexto. Por decisão combinada, só o texto mudou — agora mostra "Tamanho não registrado (pedido lançado manualmente)". O formulário de lançamento da secretaria não foi alterado.
+
 ## 1.6.0-rc2.7.107 — 29/12/2026
 
 Base: **RC2.7.106**.
