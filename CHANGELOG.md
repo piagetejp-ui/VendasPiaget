@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.118 — 29/12/2026
+
+Base: **RC2.7.117**.
+
+### Ajuste pendente 4 do reteste de 29/12: ordem da lista de produtos
+
+- A melhoria de "modelos novos primeiro" da rodada anterior só mandava para o fim da lista o item legado único (`item_farda_camisa_padrao`), pelo id. Modelos novos com id próprio que a secretaria marcou como "Modelo Antigo" no nome (Short e Short-saia) ficavam fora dessa regra e continuavam misturados com os modelos novos.
+- Nova função compartilhada considera "modelo antigo" tanto o item legado por id quanto qualquer item cujo nome contenha as palavras "Modelo Antigo" (sem distinção de acento ou maiúscula/minúscula). Aplicada nos dois lugares que já faziam esse tipo de ordenação: a grade de produtos da secretaria e a página pública de fardamento (sem login).
+- Modelos novos continuam na frente, ordenados entre si como antes; todos os modelos antigos (incluindo os que têm id próprio) vão para o fim juntos, também ordenados entre si.
+
 ## 1.6.0-rc2.7.117 — 29/12/2026
 
 Base: **RC2.7.116**.
