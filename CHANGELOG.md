@@ -1,5 +1,19 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.97 — 29/12/2026
+
+Base: **RC2.7.96**.
+
+### Corrigido: "Marcar entregue" não liberava a reserva de estoque da farda
+
+- O botão "Marcar entregue" (tela de Pedidos e detalhe do aluno) só trocava o status do pedido — nunca baixava o estoque reservado nem o físico daquela variação. Com o tempo isso deixava a quantidade reservada presa, mesmo com todos os pedidos daquele tamanho já entregues, bloqueando qualquer tentativa de editar o estoque físico no Catálogo ("estoque físico não pode ser menor que o reservado").
+- Corrigido: "Marcar entregue" agora libera a reserva e baixa o físico, igual ao que "Alterar estado" → Entregue já fazia corretamente. Vale para o produto legado e para os novos.
+- Isso não conserta sozinho números que já ficaram presos por causa do bug antigo. Para isso, use o botão **"Zerar"**, já existente dentro do editor de cada produto de fardamento em Catálogo — ele arquiva os pedidos antigos e zera físico/reservado daquele produto de uma vez, para recomeçar o controle do zero.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.96.
+
 ## 1.6.0-rc2.7.96 — 29/12/2026
 
 Base: **RC2.7.95**.
