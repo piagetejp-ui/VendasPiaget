@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="application-version" content="1.6.0-rc2.7.104">
+<meta name="application-version" content="1.6.0-rc2.7.105">
 <title>Fardamento — Escola Piaget</title>
 <meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
 <meta property="og:type" content="website">
@@ -216,7 +216,7 @@ function voltar(){
 
 /* ---- Aba Comprar ---- */
 let produtos=[],familiaCompra=null,carrinho=[],produtoAtualIdx=null;
-function variacaoLabel(v){return v.cor?`${v.tamanho} · ${v.cor}`:v.tamanho}
+function variacaoLabel(v){if(!v.cor)return v.tamanho;const corLabel=v.cor==='feminino'?'Feminino / Baby Look':v.cor==='masculino'?'Masculino':v.cor;return `${v.tamanho} · ${corLabel}`}
 function precoFaixaHtml(p){
   const precos=p.variacoes.map(v=>v.precoCentavos),min=Math.min(...precos),max=Math.max(...precos);
   return min===max?brl(min):`${brl(min)} a ${brl(max)}`;
