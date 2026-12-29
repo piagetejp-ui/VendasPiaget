@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.115 — 29/12/2026
+
+Base: **RC2.7.114**.
+
+### Melhoria 7 (última) de interface do relatório de 29/12: separar "em produção" de "peças em pedidos à fábrica"
+
+- O indicador "Em produção" da página Pedidos misturava dois conceitos diferentes sob o mesmo número: pedidos de alunos ainda não entregues (sem nenhum vínculo estrutural com um pedido à fábrica de verdade) e a quantidade de peças ainda não recebidas nos pedidos à fábrica reais (reposição de estoque independente, decidida pela secretaria). Confirmado lendo o código de criação e recebimento de pedidos à fábrica: o vínculo entre as duas coleções é só por chave de estoque (produto + tamanho + cor), nunca por pedido individual.
+- Também descoberto que o card "Em produção" da grade base de indicadores é sobrescrito em tempo de execução pelo bloco de indicadores específicos por categoria — esse é o único lugar realmente visível hoje; só ele foi alterado.
+- A categoria Fardamento na página Pedidos agora mostra dois cartões separados: "Aguardando produção" (pedidos de alunos, renomeado do antigo "Em produção") e "Peças em pedidos à fábrica" (novo — soma das peças ainda não recebidas entre os pedidos à fábrica em aberto).
+- O novo cartão abre direto o modal de pedidos à fábrica em aberto já existente, em vez de tentar filtrar a lista de pedidos dos alunos, porque são dados de coleções diferentes.
+
 ## 1.6.0-rc2.7.114 — 29/12/2026
 
 Base: **RC2.7.113**.
