@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.111 — 29/12/2026
+
+Base: **RC2.7.110**.
+
+### Melhoria 3 de interface do relatório de 29/12: mostrar tamanho e cor em todo lugar onde a peça aparece
+
+- Antes só o nome do produto aparecia (ex. "Camisa Sport Básica R$ 52,00"), sem dar para conferir tamanho e cor antes de confirmar a venda ou gerar o link — o tamanho só aparecia depois, em "Detalhar".
+- Investigação: mapeados todos os lugares onde um item de venda aparece na secretaria. O fluxo atualmente em uso é o unificado (venda presencial e online); fluxos mais antigos têm seus próprios renderizadores de vendas, mas estão todos sombreados (nunca executados) — confirmado lendo a cadeia completa de atribuições — e por isso não foram tocados.
+- Adicionado o tamanho/cor da farda: no carrinho sendo montado, na revisão (antes de confirmar ou gerar o link, em ambos os canais) e na prévia do card do histórico de vendas — que antes mostrava só os nomes dos itens separados por "+". A tela de "Detalhar" já mostrava tamanho e modelo desde a correção 1.6 (RC2.7.108); isso não mudou.
+- Nenhuma mudança na lógica de confirmação do item ou nos dados gravados — só a exibição.
+
 ## 1.6.0-rc2.7.110 — 29/12/2026
 
 Base: **RC2.7.109**.
