@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.106 — 29/12/2026
+
+Base: **RC2.7.105**.
+
+### Correção 1.4 do teste de 29/12: "Marcar entregue" aparecia em pedido sem peça
+
+- O botão rápido "Marcar entregue" em Pedidos > Fardamento aparecia mesmo num pedido "Aguardando produção" com 0 unidade reservada — sem peça física separada para aquele pedido, ainda não é correto marcar como entregue. Agora só aparece quando o pedido já tem estoque reservado, nos dois lugares que o mostram (lista de Pedidos e o cartão de pedidos na conta do aluno).
+- Fechada a mesma brecha no "Detalhar" → "Atualizar atendimento" → "Alterar estado": selecionar "Entregue" manualmente num pedido sem reserva agora é recusado com uma mensagem clara. Antes disso, o sistema marcava entregue sem nunca ter de fato baixado o físico, criando um descompasso silencioso entre o status gravado e o estoque real.
+- Pedidos que chegam a ter estoque reservado (pela promoção automática quando um pedido à fábrica é recebido) continuam podendo ser marcados entregue normalmente, baixando físico, reserva e gravando o movimento — sem mudança nessa parte.
+
 ## 1.6.0-rc2.7.105 — 29/12/2026
 
 Base: **RC2.7.104**.
