@@ -1,5 +1,20 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.96 — 29/12/2026
+
+Base: **RC2.7.95**.
+
+### Pedido à fábrica agora é uma reposição de estoque independente
+
+- Até aqui, o pedido à fábrica era sempre amarrado ao que os alunos já tinham comprado: um contador interno crescia sozinho a cada venda sem estoque, e havia também uma tela em Pedidos onde era preciso selecionar pedidos específicos de alunos para montar um lote enviado à fábrica. Os dois mecanismos saem de cena.
+- Agora: cada variação (tamanho/cor) de cada produto de fardamento — legado "Camisa de farda" incluso — tem um campo **"Estoque mínimo"** no editor do produto, em Catálogo. Quando o disponível cai nesse mínimo ou abaixo, a linha mostra um aviso. A decisão de pedir mais é sua, feita quando quiser.
+- Novo **"+ Pedido à fábrica"** em Catálogo: monta uma lista livre de produto + variação + quantidade, podendo misturar vários produtos diferentes no mesmo pedido. Novo **"Pedidos à fábrica"** lista os pedidos em aberto e permite receber cada linha (inclusive parcialmente, em mais de uma entrega). Ao receber, o estoque físico sobe na hora e pedidos de alunos que estavam aguardando produção para aquela variação são reservados automaticamente, por ordem de chegada.
+- A tela de Pedidos (Fardas) perdeu o botão antigo e o cartão de lotes; um aviso agora aponta para o Catálogo. De passagem, corrigidos dois botões que já estavam quebrados ali desde a RC2.7.94.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.95.
+
 ## 1.6.0-rc2.7.95 — 29/12/2026
 
 Base: **RC2.7.94**.

@@ -332,16 +332,20 @@ function uniformVariantPrice(doc={},model={},size=''){
   return Math.max(0,cents(doc.precoCentavos));
 }
 function allocateUniformRequirement(doc={},requirement={},lines=[],now=nowIso()){
+  /* A reposição de estoque (pedido à fábrica) é decidida de forma independente pela
+     secretaria - nunca mais derivada automaticamente da demanda dos pedidos de alunos.
+     Esta função só decide quanto de CADA pedido fica reservado em estoque físico já
+     existente e quanto fica aguardando produção; não incrementa nenhum contador de
+     "quantidade a pedir da fábrica". */
   const qty=Math.max(1,cents(requirement.quantidade||1)),available=doc.configurado?Math.max(0,cents(doc.quantidadeFisica)-cents(doc.quantidadeReservada)):0;
-  let reserveLeft=Math.min(available,qty),reservedNow=0,productionNow=0;
+  let reserveLeft=Math.min(available,qty),reservedNow=0;
   for(const line of lines){
     if(line.tipo!=='farda')continue;
     const sid=uniformStockId(line.modeloFardaId||'camisa_padrao',line.tamanho,line.modelo||'');if(sid!==requirement.stockId)continue;
-    const lq=Math.max(1,cents(line.quantidade||1)),r=Math.min(reserveLeft,lq),prod=lq-r;reserveLeft-=r;reservedNow+=r;productionNow+=prod;
+    const lq=Math.max(1,cents(line.quantidade||1)),r=Math.min(reserveLeft,lq),prod=lq-r;reserveLeft-=r;reservedNow+=r;
     line.quantidadeReservadaEstoque=r;line.quantidadeAguardandoProducao=prod;line.statusAtendimento=prod>0?'aguardando_producao':'reservado_estoque';line.estoqueReservado=r>0;
   }
-  const ordered=cents(doc.quantidadeEmProducao),committed=cents(doc.quantidadeComprometidaProducao),freeProduction=Math.max(0,ordered-committed),missing=Math.max(0,productionNow-freeProduction),addProduction=missing>0?Math.max(5,missing):0;
-  return {quantidadeReservada:cents(doc.quantidadeReservada)+reservedNow,quantidadeComprometidaProducao:committed+productionNow,quantidadeEmProducao:ordered+addProduction,atualizadoEm:now};
+  return {quantidadeReservada:cents(doc.quantidadeReservada)+reservedNow,atualizadoEm:now};
 }
 async function reserveUniformOrder(db, body, actor, student, customer){
   const input=body.farda||body.uniforme||body.pedido||{},modelId=String(input.modeloId||input.modelId||'camisa_padrao').trim(),size=String(input.tamanho||input.size||'').trim().toUpperCase(),gender=String(input.genero||input.modelo||input.gender||'').trim().toLowerCase(),qty=Math.max(1,cents(input.quantidade||input.quantity||1));
