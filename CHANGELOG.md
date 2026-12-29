@@ -1,5 +1,18 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.100 — 29/12/2026
+
+Base: **RC2.7.99**.
+
+### Catálogo: um só botão para pedido à fábrica
+
+- O cabeçalho do Catálogo mostrava dois botões lado a lado — "Pedidos à fábrica" (lista dos pedidos em aberto) e "+ Pedido à fábrica" (criar um novo) — dando a impressão de duas funções iguais.
+- Consolidado em um só: "Pedidos à fábrica" continua no cabeçalho e abre a lista; dentro dela, um botão "+ Novo pedido à fábrica" abre o formulário de criação. Depois de criar, a lista reaparece já com o pedido novo.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.99.
+
 ## 1.6.0-rc2.7.99 — 29/12/2026
 
 Base: **RC2.7.98**.
