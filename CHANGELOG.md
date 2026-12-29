@@ -1,5 +1,18 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.102 — 29/12/2026
+
+Base: **RC2.7.101**.
+
+### Alerta de estoque ideal agora é um modal ao entrar no sistema
+
+- O alerta "peça mais N à fábrica" (RC2.7.101), que até aqui só aparecia dentro do editor de cada produto, agora também aparece sozinho, num modal, assim que você entra no sistema (login ou reabrir com sessão já ativa) — se houver alguma variação de fardamento abaixo do ideal.
+- Fechar no X normal não grava nada: o aviso volta a aparecer na próxima entrada. Ele só some de vez quando você faz um pedido à fábrica suficiente (a projeção se recalcula sozinha) ou quando clica "Não avisar mais" naquela linha específica — e volta a avisar se a falta piorar depois disso.
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.101.
+
 ## 1.6.0-rc2.7.101 — 29/12/2026
 
 Base: **RC2.7.100**.
