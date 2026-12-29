@@ -1,5 +1,14 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.103 — 29/12/2026
+
+Base: **RC2.7.102**.
+
+### Correção 1.1 do teste de 29/12: "+ Iniciar venda" abria o fluxo antigo
+
+- O botão **"+ Iniciar venda"** da Visão geral abria o assistente antigo da secretaria, que só lista a camisa de farda legada — as 10 peças novas de fardamento não apareciam. Agora ele abre a mesma "Nova venda presencial" que o botão da tela Vendas já usa corretamente, com as 11 peças certas.
+- O código do assistente antigo não foi removido nesta rodada; só ficou sem nenhum botão que o chame (já estava com um caminho morto antes mesmo desta correção).
+
 ## 1.6.0-rc2.7.102 — 29/12/2026
 
 Base: **RC2.7.101**.
