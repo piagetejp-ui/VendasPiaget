@@ -1,5 +1,17 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.113 — 29/12/2026
+
+Base: **RC2.7.112**.
+
+### Melhoria 5 de interface do relatório de 29/12: avisar "já encomendado" quando houver pedido à fábrica pendente
+
+- Descoberta durante a investigação: o fluxo de venda online antigo (V158) está morto — confirmado lendo a página "Vendas" realmente em uso, cujos dois botões ("Venda presencial" e "Venda online") chamam a mesma função para os dois canais. Isso quer dizer que a correção do seletor de produto feita na melhoria 4 (PR #69) nesse fluxo antigo também não tinha efeito prático — não causa problema, mas fica registrado aqui para não repetir essa suposição.
+- Como os dois canais passam pelo mesmo seletor de produtos e pela mesma tela de escolha de tamanho/cor, o aviso precisou ser adicionado em um único lugar e já cobre os dois.
+- Novo aviso (não bloqueante) no modal de escolha de tamanho/cor da farda: consulta os pedidos do aluno para aquele produto e mostra um alerta com tamanho, cor e status de qualquer pedido ainda pendente (aguardando produção, reservado em estoque ou pronto para retirada). Pedidos já entregues ou cancelados não contam.
+- Escopo: só produtos novos de fardamento, igual ao resto deste arquivo — a camisa legada não entra no aviso.
+- O aviso é só informativo; não impede a secretaria de adicionar o item mesmo assim (pode ser um segundo filho, ou reposição intencional).
+
 ## 1.6.0-rc2.7.112 — 29/12/2026
 
 Base: **RC2.7.111**.
