@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.107 — 29/12/2026
+
+Base: **RC2.7.106**.
+
+### Correção 1.5 do teste de 29/12: carrinho da venda presencial ficava guardado
+
+- O carrinho da venda presencial continuava guardado mesmo depois de fechar a janela no X: montar um carrinho, fechar e abrir "Venda presencial" de novo trazia de volta a peça e o valor da venda abandonada.
+- Por decisão combinada: fechar a janela no X agora sempre descarta o carrinho, e abrir "Venda presencial" pelo botão do canal sempre começa do zero — em vez de perguntar "Continuar a venda anterior?".
+- A recuperação de rascunho já existente (banner "Venda presencial em andamento" na tela Vendas) não foi removida — continua servindo como rede de segurança para um crash real do navegador, mas deixou de ser acionada automaticamente e em silêncio ao clicar no botão do canal.
+
 ## 1.6.0-rc2.7.106 — 29/12/2026
 
 Base: **RC2.7.105**.
