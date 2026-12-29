@@ -1,5 +1,19 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.101 — 29/12/2026
+
+Base: **RC2.7.100**.
+
+### Alerta de estoque ideal no fardamento
+
+- Cada variação de cada produto de fardamento (legado "Camisa de farda" incluso) agora avisa quantas unidades a mais pedir à fábrica para fechar a conta do estoque ideal. Exemplo: 5 fardas já compradas (ainda não entregues), 5 no estoque físico, 3 já pedidas à fábrica (ainda não recebidas) — depois de entregar as 5 e receber as 3, o estoque projetado fica em 3; se o mínimo configurado for 5, o aviso mostra "peça mais 2 à fábrica".
+- Esse cálculo considera o que já está a caminho (pedidos à fábrica em aberto), para não sugerir pedir de novo algo que já foi pedido. Substitui o aviso simples da RC2.7.96, que só olhava o disponível no momento contra o mínimo.
+- Continua sendo só um aviso informativo — nenhum pedido é criado automaticamente. A decisão de pedir continua sendo sua, em "+ Novo pedido à fábrica".
+
+### Preservado
+- **10 funções serverless**; nenhuma função nova.
+- Firestore Rules byte a byte iguais à RC2.7.100.
+
 ## 1.6.0-rc2.7.100 — 29/12/2026
 
 Base: **RC2.7.99**.
