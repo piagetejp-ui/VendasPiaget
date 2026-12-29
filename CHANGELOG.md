@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.116 — 29/12/2026
+
+Base: **RC2.7.115**.
+
+### Ajuste pendente 1 do reteste de 29/12: Pedidos > Fardamento não atualiza após estorno
+
+- A página Pedidos mantém um cache em memória das páginas já carregadas de `pedidos`/`pedidos_farda`/`pedidos_operacionais`. Navegar para outra tela e voltar reusava esse cache sem buscar de novo, a menos que o usuário clicasse em "Atualizar".
+- As funções que processam cancelamento/estorno de uma venda já invalidavam o cache da página Vendas, mas nunca o da página Pedidos — por isso o pedido continuava aparecendo como pago/aguardando até atualizar manualmente, mesmo com o dado já correto no Firestore.
+- Correção: as mesmas duas funções agora também invalidam o cache da página Pedidos. Na próxima vez que a página for aberta, ela busca os dados atualizados do zero.
+
 ## 1.6.0-rc2.7.115 — 29/12/2026
 
 Base: **RC2.7.114**.
