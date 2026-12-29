@@ -1,5 +1,18 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.112 — 29/12/2026
+
+Base: **RC2.7.111**.
+
+### Melhoria 4 de interface do relatório de 29/12: lista de produtos com os modelos novos primeiro
+
+- Antes o modelo legado ("Camisa de farda") aparecia misturado por ordem alfabética entre os modelos novos, e às vezes até primeiro, só porque o nome começa com "C".
+- A identificação do legado é estrutural, pelo id fixo (`item_farda_camisa_padrao`) — não existe campo "legado" no documento do catálogo. É o mesmo padrão já usado em outros arquivos do projeto.
+- Ajustado o critério de desempate na grade de produtos da venda presencial e online unificada: o campo "ordem" configurado manualmente pela secretaria continua tendo prioridade máxima; só o desempate alfabético final agora põe o legado por último. Itens que não são fardamento não são afetados.
+- Ajustada a ordem do seletor de produto no fluxo de venda online gerada pela secretaria, que antes listava o legado como primeira opção (e selecionada por padrão); agora os modelos novos vêm primeiro.
+- Ajustada a ordem da lista de produtos da página pública de fardamento, que não tinha nenhuma ordenação e seguia a ordem arbitrária de leitura do Firestore; agora o legado sempre vai por último.
+- Nenhuma mudança de dados — só ordem de exibição.
+
 ## 1.6.0-rc2.7.111 — 29/12/2026
 
 Base: **RC2.7.110**.
