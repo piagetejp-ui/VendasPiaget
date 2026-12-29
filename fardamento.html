@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="application-version" content="1.6.0-rc2.7.116">
+<meta name="application-version" content="1.6.0-rc2.7.117">
 <title>Fardamento — Escola Piaget</title>
 <meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
 <meta property="og:type" content="website">
@@ -75,6 +75,9 @@ input[type=email],input[type=tel]{width:100%;padding:12px 14px;border:1px solid 
 .variacao-btn.selected{border-color:var(--azul);background:#eef2f7;color:var(--azul)}
 .variacao-btn.sememestoque{opacity:.7}
 .variacao-btn small{display:block;font-weight:600;color:var(--muted)}
+.cores-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.cor-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.9rem}
+.cor-btn.selected{border-color:var(--azul);background:#eef2f7;color:var(--azul)}
 select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
 .produto-actions{display:flex;gap:8px;align-items:flex-end}
 .produto-actions .fg{flex:1;margin-bottom:0}
@@ -249,14 +252,35 @@ function variacaoGrupoV1(v){
 }
 const VARIACAO_GRUPO_LABELS_V1={juvenil:'Infantil / Juvenil',adulto:'Adulto',baby_look:'Baby Look'};
 const VARIACAO_GRUPO_ORDEM_V1=['juvenil','adulto','baby_look'];
-function variacaoBtnHtml(v,vi,selecionada){
-  return `<button type="button" class="variacao-btn ${vi===selecionada?'selected':''} ${v.disponivel<=0?'sememestoque':''}" id="varBtn_${vi}" onclick="selecionarVariacao(${vi})"><span>${variacaoLabel(v)}</span><small>${brl(v.precoCentavos)}${v.disponivel<=0?' · sob encomenda':''}</small></button>`;
+function variacaoBtnHtml(v,vi,selecionada,corFiltro){
+  const label=corFiltro?sizeLabel(v.tamanho):variacaoLabel(v);
+  return `<button type="button" class="variacao-btn ${vi===selecionada?'selected':''} ${v.disponivel<=0?'sememestoque':''}" id="varBtn_${vi}" onclick="selecionarVariacao(${vi})"><span>${label}</span><small>${brl(v.precoCentavos)}${v.disponivel<=0?' · sob encomenda':''}</small></button>`;
 }
-function variacoesHtml(variacoes,selecionada){
-  const withIdx=variacoes.map((v,vi)=>({v,vi}));
+function variacoesHtml(variacoes,selecionada,corFiltro){
+  const withIdx=variacoes.map((v,vi)=>({v,vi})).filter(x=>!corFiltro||x.v.cor===corFiltro);
   const grupos=VARIACAO_GRUPO_ORDEM_V1.map(g=>({label:VARIACAO_GRUPO_LABELS_V1[g],items:withIdx.filter(x=>variacaoGrupoV1(x.v)===g)})).filter(g=>g.items.length);
-  if(grupos.length<=1)return `<div class="variacoes-grupo-botoes">${withIdx.map(({v,vi})=>variacaoBtnHtml(v,vi,selecionada)).join('')}</div>`;
-  return grupos.map(g=>`<div class="variacoes-grupo"><div class="variacoes-grupo-titulo">${g.label}</div><div class="variacoes-grupo-botoes">${g.items.map(({v,vi})=>variacaoBtnHtml(v,vi,selecionada)).join('')}</div></div>`).join('');
+  if(grupos.length<=1)return `<div class="variacoes-grupo-botoes">${withIdx.map(({v,vi})=>variacaoBtnHtml(v,vi,selecionada,corFiltro)).join('')}</div>`;
+  return grupos.map(g=>`<div class="variacoes-grupo"><div class="variacoes-grupo-titulo">${g.label}</div><div class="variacoes-grupo-botoes">${g.items.map(({v,vi})=>variacaoBtnHtml(v,vi,selecionada,corFiltro)).join('')}</div></div>`).join('');
+}
+/* Cores "de verdade" de um produto (Branco, Azul...), diferente do pseudo-campo cor da camisa
+   legada (feminino/masculino, que representa gênero/modelo, não cor). Só pede a escolha de cor
+   em separado quando o produto realmente tem mais de uma cor distinta - como a secretaria já
+   faz na venda (fardaColorChipsHtmlV1, 27-fardamento-produtos.js). */
+function coresDistintas(variacoes){return [...new Set(variacoes.map(v=>v.cor).filter(c=>c&&c!=='feminino'&&c!=='masculino'))]}
+function corChipsHtml(cores,corSelecionada){
+  return `<div class="cores-botoes">${cores.map(c=>`<button type="button" class="cor-btn ${c===corSelecionada?'selected':''}" onclick="selecionarCorProduto(${JSON.stringify(c)})">${c}</button>`).join('')}</div>`;
+}
+function renderDetalheVariacoes(){
+  const p=produtos[produtoAtualIdx];
+  document.getElementById('detalheVariacoes').innerHTML=(p._cores?corChipsHtml(p._cores,p._corSelecionada):'')+variacoesHtml(p.variacoes,p._selecionada,p._corSelecionada);
+}
+function selecionarCorProduto(cor){
+  const p=produtos[produtoAtualIdx];
+  p._corSelecionada=cor;
+  p._selecionada=p.variacoes.findIndex(v=>v.cor===cor&&v.disponivel>0);
+  if(p._selecionada<0)p._selecionada=p.variacoes.findIndex(v=>v.cor===cor);
+  if(p._selecionada<0)p._selecionada=0;
+  renderDetalheVariacoes();
 }
 function precoFaixaHtml(p){
   const precos=p.variacoes.map(v=>v.precoCentavos),min=Math.min(...precos),max=Math.max(...precos);
@@ -268,10 +292,15 @@ function produtoBtnHtml(p,idx){
 function selecionarProduto(idx){
   produtoAtualIdx=idx;
   const p=produtos[idx];
-  p._selecionada=p.variacoes.findIndex(v=>v.disponivel>0);
+  const cores=coresDistintas(p.variacoes);
+  p._cores=cores.length>1?cores:null;
+  const primeiraCorDisponivel=p._cores&&p.variacoes.find(v=>v.cor===p._cores[0]&&v.disponivel>0);
+  p._corSelecionada=p._cores?(primeiraCorDisponivel?primeiraCorDisponivel.cor:p._cores[0]):null;
+  p._selecionada=p.variacoes.findIndex(v=>(!p._corSelecionada||v.cor===p._corSelecionada)&&v.disponivel>0);
+  if(p._selecionada<0)p._selecionada=p.variacoes.findIndex(v=>!p._corSelecionada||v.cor===p._corSelecionada);
   if(p._selecionada<0)p._selecionada=0;
   document.getElementById('detalheNome').textContent=p.nome;
-  document.getElementById('detalheVariacoes').innerHTML=variacoesHtml(p.variacoes,p._selecionada);
+  renderDetalheVariacoes();
   document.getElementById('detalheAlunoSelect').innerHTML=familiaCompra.alunos.map(a=>`<option value="${a.id}">${a.nome}</option>`).join('');
   document.getElementById('detalheQtdInput').value='1';
   document.getElementById('produtosGrid').classList.add('hide');
