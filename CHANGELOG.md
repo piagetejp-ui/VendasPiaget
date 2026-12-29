@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.119 — 29/12/2026
+
+Base: **RC2.7.118**.
+
+### Ajuste pendente 5 do reteste de 29/12: aviso de peça já encomendada
+
+- Uma variação sem estoque mostrava "sem estoque · produção" na secretaria, ou "sob encomenda" na página pública, mesmo quando já havia pedido à fábrica pendente ou parcial cobrindo exatamente aquele produto, tamanho e cor.
+- Nova correlação por produto + tamanho + cor contra os pedidos à fábrica em aberto (pendente ou parcial, com saldo restante). Quando bate, mostra "já encomendado à fábrica" em vez do aviso genérico.
+- Cobre os três pontos de renderização: a camisa legada (portal dos pais e venda presencial/online), os produtos novos (venda presencial/online) e a página pública de fardamento (sem login).
+- Sem previsão de chegada: o pedido à fábrica não guarda essa data hoje, então o aviso fica só com o texto, sem inventar uma data que o sistema ainda não tem.
+
 ## 1.6.0-rc2.7.118 — 29/12/2026
 
 Base: **RC2.7.117**.
