@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.109 — 29/12/2026
+
+Base: **RC2.7.108**.
+
+### Melhoria 1 de interface do relatório de 29/12: escolha em etapas peça > cor > tamanho
+
+- O seletor de tamanho dos produtos novos de fardamento mostrava todas as combinações de tamanho × cor como botões soltos na mesma grade — a Camisa Sport Básica (13 tamanhos × 2 cores) abria 26 botões e a Polo Signature 14, dificultando encontrar o tamanho certo.
+- Agora, quando o produto tem mais de uma cor, aparecem chips de cor no topo (ex.: Branco | Azul) e, embaixo, só a grade de tamanhos daquela cor. Clicar num chip troca só a grade, sem fechar o modal nem perder a quantidade já digitada.
+- Produtos sem cor ou com uma cor só continuam mostrando a grade de tamanhos direto, sem chips — nenhuma mudança de comportamento para eles.
+- Aplicado nos dois lugares que usam esse seletor: venda presencial e venda online gerada pela secretaria. A lógica de confirmação do item (o que é gravado no carrinho) não mudou — só a forma de escolher o tamanho.
+
 ## 1.6.0-rc2.7.108 — 29/12/2026
 
 Base: **RC2.7.107**.
