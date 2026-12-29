@@ -14,8 +14,15 @@ const LEGACY_ID = 'item_farda_camisa_padrao';
 function cents(v) { const n = Number(v || 0); return Number.isFinite(n) ? Math.round(n) : 0; }
 
 function tamanhos(item) { return Array.isArray(item.tamanhosInfantis) ? item.tamanhosInfantis.map(x => String(x).trim()).filter(Boolean) : []; }
+function tamanhosAdultos(item) { return Array.isArray(item.tamanhosAdultos) ? item.tamanhosAdultos.map(x => String(x).trim()).filter(Boolean) : []; }
 function cores(item) { return Array.isArray(item.cores) ? item.cores.map(x => String(x).trim()).filter(Boolean) : []; }
 function variacoesDoItem(item) {
+  // Camisa legada: infantil/juvenil sem cor, e adulto cruzado com os dois gêneros - mesmo
+  // padrão de fardaItemVariacoesGenerico (27-fardamento-produtos.js) no app da secretaria.
+  if (item.id === LEGACY_ID) {
+    const child = tamanhos(item), adult = tamanhosAdultos(item);
+    return [...child.map(t => ({ tamanho: t, cor: '' })), ...adult.map(t => ({ tamanho: t, cor: 'feminino' })), ...adult.map(t => ({ tamanho: t, cor: 'masculino' }))];
+  }
   const tam = tamanhos(item), cor = cores(item);
   return cor.length ? tam.flatMap(t => cor.map(c => ({ tamanho: t, cor: c }))) : tam.map(t => ({ tamanho: t, cor: '' }));
 }

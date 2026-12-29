@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.105 — 29/12/2026
+
+Base: **RC2.7.104**.
+
+### Correção 1.3 do teste de 29/12: página dos pais escondia os tamanhos adultos da Camisa Modelo antigo
+
+- Na página pública de fardamento (aba Comprar), a Camisa Modelo antigo só mostrava os tamanhos infantis (4, 6, 8, 10, 12, 14). Os tamanhos adultos (P, M, G, GG, EXGG) e os grupos Adulto Feminino (Baby Look) e Adulto Masculino não apareciam, mesmo com estoque configurado.
+- A causa estava em `handlers/fardamento-publico.js`: a função que monta as variações de cada produto só lia o campo de tamanhos infantis, nunca o de tamanhos adultos. Isso só afetava a camisa legada, já que é a única que usa esse campo separado — produtos novos usam só tamanho × cor.
+- Como efeito colateral corrigido de graça: a lista de produtos já calculava a faixa de preço (ex.: "R$ 42,00 a R$ 47,00") quando as variações tinham preços diferentes, mas nunca mostrava porque as variações adultas mais caras nunca entravam na conta. Agora aparece certo, sem nenhuma mudança nessa parte.
+
 ## 1.6.0-rc2.7.104 — 29/12/2026
 
 Base: **RC2.7.103**.
