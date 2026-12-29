@@ -13,6 +13,15 @@ const LEGACY_ID = 'item_farda_camisa_padrao';
 
 function cents(v) { const n = Number(v || 0); return Number.isFinite(n) ? Math.round(n) : 0; }
 
+// Modelo antigo: não é só a camisa legada única (LEGACY_ID) - também existem modelos novos
+// (com id próprio) que a secretaria marcou como "Modelo Antigo" no nome, ex. Short e
+// Short-saia. Mesmo critério usado em isModeloAntigoV1 (14-catalog-sales.js).
+function isModeloAntigo(item) {
+  if (item.id === LEGACY_ID) return true;
+  const nome = String(item.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return /modelo\s*antigo/.test(nome);
+}
+
 function tamanhos(item) { return Array.isArray(item.tamanhosInfantis) ? item.tamanhosInfantis.map(x => String(x).trim()).filter(Boolean) : []; }
 function tamanhosAdultos(item) { return Array.isArray(item.tamanhosAdultos) ? item.tamanhosAdultos.map(x => String(x).trim()).filter(Boolean) : []; }
 function cores(item) { return Array.isArray(item.cores) ? item.cores.map(x => String(x).trim()).filter(Boolean) : []; }
@@ -48,8 +57,9 @@ async function produtosFardamentoPublicos(db) {
     const prontas = comVariacoes.filter(Boolean);
     if (prontas.length) out.push({ id: item.id, nome: item.nome || 'Fardamento', descricao: item.descricao || '', variacoes: prontas });
   }
-  // Modelos novos primeiro; o modelo legado ("Camisa de farda") vai sempre por último na lista.
-  out.sort((a, b) => (a.id === 'item_farda_camisa_padrao' ? 1 : 0) - (b.id === 'item_farda_camisa_padrao' ? 1 : 0));
+  // Modelos novos primeiro; modelos antigos (camisa legada e qualquer item marcado "Modelo
+  // Antigo" no nome, ex. Short e Short-saia) vão sempre por último na lista.
+  out.sort((a, b) => (isModeloAntigo(a) ? 1 : 0) - (isModeloAntigo(b) ? 1 : 0));
   return out;
 }
 
