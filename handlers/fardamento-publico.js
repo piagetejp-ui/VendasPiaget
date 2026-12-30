@@ -36,36 +36,9 @@ function variacoesDoItem(item) {
   return cor.length ? tam.flatMap(t => cor.map(c => ({ tamanho: t, cor: c }))) : tam.map(t => ({ tamanho: t, cor: '' }));
 }
 
-// Melhoria 5 do relatório pendente de 29/12 (segunda rodada): quando uma variação está sem
-// estoque mas já existe pedido à fábrica em aberto (pendente/parcial) cobrindo ela, o
-// servidor manda jaEncomendado:true para a página pública mostrar "já encomendado à
-// fábrica" em vez de "sob encomenda". Sem previsão de chegada: o pedido à fábrica não guarda
-// essa data hoje. Mesma correlação catalogoItemId+tamanho+cor usada pelo app da secretaria
-// (fardaPendenteFabricaPorVariacaoV1, 27-fardamento-produtos.js), só que aqui com a chave
-// pelo próprio id do item de catálogo (o que os pedidos à fábrica guardam).
-function pendenteFabricaKey(catalogoItemId, tamanho, cor) {
-  return `${catalogoItemId}|${String(tamanho || '').toUpperCase()}|${String(cor || '').toLowerCase()}`;
-}
-async function pedidosFabricaAbertosPorVariacao(db) {
-  const map = new Map();
-  const snap = await db.collection('pedidos_fabrica').limit(300).get();
-  for (const d of snap.docs) {
-    const p = d.data();
-    if (!['pendente', 'parcial'].includes(p.status)) continue;
-    for (const it of (p.itens || [])) {
-      const restante = Math.max(0, cents(it.quantidadePedida) - cents(it.quantidadeRecebida));
-      if (restante <= 0) continue;
-      const k = pendenteFabricaKey(it.catalogoItemId, it.tamanho, it.cor);
-      map.set(k, (map.get(k) || 0) + restante);
-    }
-  }
-  return map;
-}
-
 async function produtosFardamentoPublicos(db) {
   const catalogMap = await loadCatalogItemMap(db);
   const itens = [...catalogMap.values()].filter(x => x.tipoOperacional === 'fardamento' && x.ativo !== false && x.canais?.portalResponsavel === true);
-  const pendenteFabrica = await pedidosFabricaAbertosPorVariacao(db);
   const out = [];
   for (const item of itens) {
     const variacoes = variacoesDoItem(item);
@@ -79,8 +52,7 @@ async function produtosFardamentoPublicos(db) {
       const precoCentavos = cents(s.precoCentavos);
       if (precoCentavos <= 0) return null;
       const disponivel = Math.max(0, cents(s.quantidadeFisica) - cents(s.quantidadeReservada));
-      const jaEncomendado = disponivel <= 0 && (pendenteFabrica.get(pendenteFabricaKey(item.id, v.tamanho, v.cor)) || 0) > 0;
-      return { tamanho: v.tamanho, cor: v.cor, precoCentavos, disponivel, jaEncomendado };
+      return { tamanho: v.tamanho, cor: v.cor, precoCentavos, disponivel };
     }));
     const prontas = comVariacoes.filter(Boolean);
     if (prontas.length) out.push({ id: item.id, nome: item.nome || 'Fardamento', descricao: item.descricao || '', variacoes: prontas });
@@ -100,6 +72,7 @@ function statusEntregaPublicoV1(o = {}) {
   if (atendimento === 'entregue') return 'entregue';
   if (atendimento === 'pronto_retirada') return 'pronto_retirada';
   if (String(o.statusPagamento || 'aguardando_pagamento') !== 'pago' && o.statusPagamento !== 'pago_com_saldo') return 'aguardando_pagamento';
+  if (atendimento === 'enviado_fabrica') return 'enviado_fabrica';
   return 'em_preparacao';
 }
 
