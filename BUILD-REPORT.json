@@ -1,12 +1,12 @@
 {
-  "version": "1.6.0-rc2.7.125",
+  "version": "1.6.0-rc2.7.126",
   "date": "2026-12-30",
-  "base": "1.6.0-rc2.7.124",
+  "base": "1.6.0-rc2.7.125",
   "status": "local_mock_validation_passed",
   "scope": [
-    "item_4_do_novo_reteste_da_pagina_dos_pais_fardamento_html_no_celular_o_campo_para_qual_aluno_ficava_na_mesma_linha_que_qtd_e_adicionar_dividindo_o_espaco_disponivel_com_eles_o_que_cortava_o_nome_do_aluno_selecionado_no_select",
-    "correcao_em_telas_de_ate_560px_produto_actions_passa_a_quebrar_linha_flex_wrap_e_o_primeiro_campo_para_qual_aluno_passa_a_ocupar_100_porcento_da_largura_flex_1_1_100_porcento_ficando_sozinho_na_primeira_linha_qtd_e_adicionar_continuam_juntos_na_linha_seguinte",
-    "fix_isolado_em_fardamento_html_apenas_css_dentro_da_media_query_existente_de_560px_nenhum_arquivo_do_release_folder_tem_mudanca_de_logica_e_nenhuma_funcao_javascript_foi_alterada"
+    "item_5_do_novo_reteste_da_pagina_dos_pais_fardamento_html_o_bloco_valor_box_nao_tinha_nenhum_css_proprio_o_rotulo_valor_total_e_o_valor_em_si_ficavam_colados_um_no_outro_e_nao_havia_distancia_visual_ate_o_campo_seu_nome_logo_abaixo",
+    "correcao_novo_css_para_valor_box_vira_um_cartao_com_fundo_borda_e_padding_proprios_com_display_flex_e_justify_content_space_between_separando_claramente_o_rotulo_valor_total_do_valor_strong_com_margin_14px_0_24px_dando_distancia_tanto_do_que_vem_antes_carrinho_quanto_do_campo_seu_nome_que_vem_depois",
+    "fix_isolado_em_fardamento_html_apenas_css_nenhum_arquivo_do_release_folder_tem_mudanca_de_logica_e_nenhuma_funcao_javascript_foi_alterada"
   ],
   "checks": {
     "javascript_files_checked_without_syntax_errors": true,
@@ -14,10 +14,10 @@
     "physical_api_functions": 10,
     "firestore_rules_changed": false,
     "release_folder_version_constants_match_version_json": true,
-    "logica_verificada": "mudanca_e_puramente_css_layout_sem_logica_javascript_nova_para_testar_isoladamente_verificado_lendo_o_html_resultante_e_confirmando_que_o_seletor_produto_actions_fg_first_child_aponta_exatamente_para_o_bloco_para_qual_aluno_que_e_o_primeiro_fg_dentro_de_produto_actions"
+    "logica_verificada": "mudanca_e_puramente_css_layout_sem_logica_javascript_nova_para_testar_isoladamente_verificado_lendo_o_html_resultante_e_confirmando_que_a_estrutura_valor_box_span_valor_total_span_strong_id_valortotal_strong_div_continua_identica_apenas_com_o_novo_estilo_aplicado"
   },
   "not_run": [
     "vercel_deploy",
-    "teste_em_navegador_real_em_tela_de_celular_abrir_o_detalhe_de_um_produto_e_conferir_visualmente_que_para_qual_aluno_fica_sozinho_numa_linha_acima_de_qtd_e_adicionar_e_que_o_nome_do_aluno_selecionado_nao_fica_mais_cortado"
+    "teste_em_navegador_real_abrir_a_tela_de_compra_com_itens_no_carrinho_e_conferir_visualmente_que_valor_total_e_o_valor_tem_espaco_entre_si_dentro_de_um_cartao_e_que_ha_distancia_clara_ate_o_campo_seu_nome_logo_abaixo"
   ]
 }
