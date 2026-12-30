@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.129 — 30/12/2026
+
+Base: **RC2.7.128**.
+
+### Item 8 do relato InfinitePay: rótulo "Compra pelo portal da família"
+
+- Um pedido feito pelo responsável na página pública de fardamento ("Pagar agora online") aparecia em Cobranças, Vendas e telas de detalhe com a operação **"Venda Online Secretaria"** — o mesmo rótulo usado quando a própria secretaria gera um link de venda online para a família pagar. Isso confundia quem de fato iniciou a compra.
+- Causa raiz: o tipo de operação interno `venda_online_secretaria` é compartilhado pelos dois fluxos (venda online gerada pela secretaria e autoatendimento da página pública de fardamento), mas o checkout já guarda quem criou a cobrança (`criadoPorPerfil:'responsavel'` e `criadoPorId:'fardamento_publico'` para o autoatendimento) — essa informação simplesmente não era usada para escolher o rótulo exibido.
+- `operationTitle` agora aceita um segundo parâmetro opcional com o checkout/venda/link de origem: quando a operação é `venda_online_secretaria` e o registro indica origem do portal da família, o rótulo exibido passa a ser **"Compra pelo portal da família"** em vez de "Venda Online Secretaria". Nenhum dado armazenado foi alterado — apenas o texto exibido — e a chamada sem o segundo parâmetro continua funcionando normalmente (mantém o rótulo genérico). Atualizados todos os pontos de exibição com contexto de checkout disponível: detalhe de cobrança, lista de cobranças, lista de vendas, cartões de pagamento da conta do aluno e o modal de "Confirmar pagamento recebido".
+- Testado com script Node standalone: 6/6 casos (cobrança do portal da família mostra o novo rótulo; venda online gerada pela secretaria mantém o rótulo genérico; chamada sem contexto mantém compatibilidade; outro tipo de operação não é afetado; contexto `undefined` não gera erro; detecção funciona mesmo só com `criadoPorId` presente).
+
 ## 1.6.0-rc2.7.128 — 30/12/2026
 
 Base: **RC2.7.127**.
