@@ -1,5 +1,21 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.137 — 30/12/2026 (em produção)
+
+Base: **RC2.7.136**.
+
+### Painel de Fardamento: ajustes a partir do feedback do Lucas
+
+Lucas, sobre o painel recém-lançado: *"não atualiza... quando eu abro fardamento, às vezes ele não abre o menu que eu quero, eu tenho que apertar de novo... uma mãe comprou um kit, 2 camisas do modelo antigo que tem em estoque, e não atualizou no dashboard que tem para pronta entrega... queria uns KPIs mais profissionais... até para servir como alerta, se eu já preciso fazer um novo pedido, se não, como que tá as vendas do dia."*
+
+- **Bug real encontrado**: uma compra com estoque disponível fica com status `reservado_estoque` (a peça já está em mãos, só falta o staff marcar como "pronto para retirada" manualmente). O KPI antigo "Pronto para retirada" só contava esse segundo status, por isso o pedido da mãe não aparecia em lugar nenhum. Agora o KPI **"Disponível para entregar"** junta `reservado_estoque` + `pronto_retirada`.
+- **Dados desatualizados**: o painel lia estoque/catálogo do cache de 5 minutos usado pelo resto do sistema. Agora força leitura fresca toda vez que é aberto.
+- **Corrida entre páginas**: se o usuário navegasse para outra tela enquanto o painel ainda carregava, o resultado podia sobrescrever a tela errada — corrigido (só aplica se ainda estiver na tela de Fardamento).
+- **Novo KPI "Vendas de fardamento hoje"**: quantidade de peças e valor total vendido no dia.
+- **Alerta de estoque mínimo** virou um banner amarelo em destaque no topo (com botão direto para "Fazer pedido à fábrica"), em vez de só mais um número entre os KPIs.
+- Tabela de pedidos pendentes agora diferencia visualmente: verde (disponível para entrega), amarelo (aguardando produção, dentro do prazo), vermelho (aguardando produção, 10+ dias).
+- 19 casos testados num script Node standalone (13 anteriores + 6 novos para "disponível para entregar" e "vendas de hoje"). Não testado em navegador real ainda.
+
 ## 1.6.0-rc2.7.136 — 30/12/2026 (em produção)
 
 Base: **RC2.7.135**.
