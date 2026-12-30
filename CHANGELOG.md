@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.123 — 30/12/2026
+
+Base: **RC2.7.122**.
+
+### Item 2 do novo reteste: aviso e atalho ao adicionar ao carrinho
+
+- Depois de clicar em "Adicionar" na página dos pais, não havia nenhum aviso de que a peça entrou no carrinho, e o carrinho fica mais abaixo na página (depois de todos os produtos) — no celular isso exigia rolar bastante para conferir.
+- Novo toast fixo no topo da tela ("Adicionado ao carrinho ✓") aparece por cerca de 2,2 segundos toda vez que uma peça é adicionada, e some sozinho.
+- Novo resumo fixo logo no topo da tela de compra mostra a contagem de peças e o total atual do carrinho (ex. "3 peças · R$ 200,00 · Ver carrinho →"), visível assim que há algo no carrinho. Clicar nele rola a página até o carrinho de verdade.
+
 ## 1.6.0-rc2.7.122 — 30/12/2026
 
 Base: **RC2.7.121**.
