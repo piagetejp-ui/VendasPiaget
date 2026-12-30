@@ -1,5 +1,14 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.127 — 30/12/2026
+
+Base: **RC2.7.126**.
+
+### Item 6 (último) do novo reteste: indicador de carregamento na busca por matrícula
+
+- A busca por matrícula pode levar cerca de 6 segundos, e o único indicador de carregamento era a troca do texto do botão ("Consultar" → "Consultando...", "Buscar" → "Buscando..."), fácil de não perceber, especialmente no celular.
+- Durante a busca, o botão passa a mostrar um spinner girando (CSS puro) ao lado do texto de carregamento — usado tanto pelo botão "Consultar" da aba "Acompanhar pedido" quanto pelo botão "Buscar" da aba "Comprar". Ao terminar, o spinner é removido e o botão volta ao texto original.
+
 ## 1.6.0-rc2.7.126 — 30/12/2026
 
 Base: **RC2.7.125**.

@@ -1,12 +1,12 @@
 {
-  "version": "1.6.0-rc2.7.126",
+  "version": "1.6.0-rc2.7.127",
   "date": "2026-12-30",
-  "base": "1.6.0-rc2.7.125",
+  "base": "1.6.0-rc2.7.126",
   "status": "local_mock_validation_passed",
   "scope": [
-    "item_5_do_novo_reteste_da_pagina_dos_pais_fardamento_html_o_bloco_valor_box_nao_tinha_nenhum_css_proprio_o_rotulo_valor_total_e_o_valor_em_si_ficavam_colados_um_no_outro_e_nao_havia_distancia_visual_ate_o_campo_seu_nome_logo_abaixo",
-    "correcao_novo_css_para_valor_box_vira_um_cartao_com_fundo_borda_e_padding_proprios_com_display_flex_e_justify_content_space_between_separando_claramente_o_rotulo_valor_total_do_valor_strong_com_margin_14px_0_24px_dando_distancia_tanto_do_que_vem_antes_carrinho_quanto_do_campo_seu_nome_que_vem_depois",
-    "fix_isolado_em_fardamento_html_apenas_css_nenhum_arquivo_do_release_folder_tem_mudanca_de_logica_e_nenhuma_funcao_javascript_foi_alterada"
+    "item_6_ultimo_do_novo_reteste_da_pagina_dos_pais_fardamento_html_a_busca_por_matricula_pode_levar_cerca_de_6_segundos_e_o_unico_indicador_de_carregamento_era_a_troca_do_texto_do_botao_consultar_consultando_buscar_buscando_facil_de_nao_perceber_especialmente_no_celular",
+    "correcao_novas_funcoes_setbtnloading_e_unsetbtnloading_durante_a_busca_o_botao_passa_a_mostrar_um_spinner_girando_css_puro_ao_lado_do_texto_de_carregamento_usado_tanto_pelo_botao_consultar_da_aba_acompanhar_pedido_quanto_pelo_botao_buscar_da_aba_comprar_ao_terminar_o_spinner_e_removido_e_o_botao_volta_ao_texto_original",
+    "fix_isolado_em_fardamento_html_nenhum_arquivo_do_release_folder_tem_mudanca_de_logica"
   ],
   "checks": {
     "javascript_files_checked_without_syntax_errors": true,
@@ -14,10 +14,10 @@
     "physical_api_functions": 10,
     "firestore_rules_changed": false,
     "release_folder_version_constants_match_version_json": true,
-    "logica_verificada": "mudanca_e_puramente_css_layout_sem_logica_javascript_nova_para_testar_isoladamente_verificado_lendo_o_html_resultante_e_confirmando_que_a_estrutura_valor_box_span_valor_total_span_strong_id_valortotal_strong_div_continua_identica_apenas_com_o_novo_estilo_aplicado"
+    "logica_verificada_com_script_node_standalone": "8_casos_testados_8_passaram_cobrindo_setbtnloading_desabilitando_o_botao_e_incluindo_o_spinner_no_html_mantendo_o_texto_visivel_de_carregamento_unsetbtnloading_reabilitando_o_botao_removendo_o_spinner_e_restaurando_o_texto_original_e_o_mesmo_padrao_aplicado_ao_segundo_botao_buscar_da_aba_comprar"
   },
   "not_run": [
     "vercel_deploy",
-    "teste_em_navegador_real_abrir_a_tela_de_compra_com_itens_no_carrinho_e_conferir_visualmente_que_valor_total_e_o_valor_tem_espaco_entre_si_dentro_de_um_cartao_e_que_ha_distancia_clara_ate_o_campo_seu_nome_logo_abaixo"
+    "teste_em_navegador_real_fazer_uma_busca_por_matricula_em_ambas_as_abas_consultar_e_comprar_e_conferir_visualmente_que_um_spinner_aparece_ao_lado_do_texto_do_botao_enquanto_a_resposta_nao_chega_e_que_o_botao_volta_ao_normal_depois"
   ]
 }
