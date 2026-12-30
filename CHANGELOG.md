@@ -1,5 +1,17 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.133 — 30/12/2026
+
+Base: **RC2.7.132**.
+
+### Disponibilidade de fardamento separada do status de pedido (fardamento.html)
+
+Na página dos pais, antes de comprar, a tela de venda mostrava "já encomendado à fábrica" ou "sob encomenda" — linguagem de status de pedido que deveria aparecer só em "Acompanhar pedido". Na tela de venda, antes da compra, deveria mostrar só a disponibilidade da peça.
+
+- **Tela de venda:** `variacaoBtnHtml` agora mostra apenas **"Disponível em estoque"** (quando há estoque físico) ou **"Prazo de entrega de 15 dias"** (quando não há), sem mencionar fábrica ou encomenda. Removida a computação server-side (agora morta) de `jaEncomendado` em `handlers/fardamento-publico.js` — fazia uma leitura extra em `pedidos_fabrica` a cada chamada de `listar_produtos` só para alimentar esse texto, que deixou de existir.
+- **Acompanhar pedido:** já tinha "Em preparação", "Disponível para retirada" e "Entregue", mas não tinha "Enviado à fábrica" como etapa distinta — o status interno `statusAtendimento:'enviado_fabrica'` (que a secretaria já usa em "Alterar estado da farda") caía dentro de "Em preparação". Agora vira sua própria etapa, com rótulo "Enviado à fábrica" e cor própria. Os demais status internos (`reservado_estoque`, `aguardando_producao`, `em_producao`) continuam caindo em "Em preparação", exatamente como antes — sem regressão.
+- Testado com script Node standalone: 9/9 casos (nova etapa "Enviado à fábrica" em Acompanhar pedido; sem regressão nos status que já caíam em "Em preparação"; texto de disponibilidade na tela de venda sem menção a fábrica ou encomenda).
+
 ## 1.6.0-rc2.7.132 — 30/12/2026
 
 Base: **RC2.7.131**.
