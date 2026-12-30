@@ -1,5 +1,14 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.124 — 30/12/2026
+
+Base: **RC2.7.123**.
+
+### Item 3 do novo reteste: colunas de tamanho no celular
+
+- No celular (largura até 560px), os botões de tamanho apareciam um por linha, ocupando a tela toda — o texto do preço mais o aviso "sob encomenda"/"já encomendado à fábrica" deixava cada botão largo demais para o `flex-wrap` encaixar mais de um por linha.
+- Em telas de até 560px, o grid de botões de tamanho passa a usar CSS grid (`repeat(auto-fit, minmax(100px, 1fr))`) em vez de `flex-wrap`: 2 colunas em telas bem estreitas (ex. iPhone SE, 320px) e 3 colunas em telas padrão ou maiores (ex. 375px, 414px, 430px), sem depender do tamanho do texto dentro de cada botão.
+
 ## 1.6.0-rc2.7.123 — 30/12/2026
 
 Base: **RC2.7.122**.
