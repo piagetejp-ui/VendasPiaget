@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="application-version" content="1.6.0-rc2.7.133">
+<meta name="application-version" content="1.6.0-rc2.7.135">
 <title>Fardamento — Escola Piaget</title>
 <meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
 <meta property="og:type" content="website">
@@ -162,15 +162,10 @@ select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:1
         <div class="fg"><label>Telefone (com DDD)</label><input type="tel" id="compradorTelefone" placeholder="(11) 90000-0000"></div>
         <div class="actions-row">
           <button class="btn orange" id="btnPagarOnline" onclick="gerarCobrancaFarda()" disabled>Pagar agora online</button>
-          <button class="btn light" onclick="mostrarPagarSecretariaFarda()">Vou pagar na secretaria</button>
         </div>
         <button class="btn light btn-voltar" onclick="voltarCompra()">Consultar outra matrícula</button>
       </div>
 
-      <div id="stepCompraSecretaria" class="step hide">
-        <div class="status ok"><strong>Combinado.</strong><br>Vá até a secretaria da escola e informe o nome do aluno e os itens escolhidos. O pagamento e a confirmação do pedido são feitos lá.</div>
-        <button class="btn light" onclick="voltarParaCarrinho()">Voltar</button>
-      </div>
       <p class="muted" style="font-size:.8rem;margin-top:18px">Seus dados de identificação não são exibidos para outras famílias. Esta página só mostra o nome dos alunos vinculados à matrícula informada.</p>
     </div>
   </div>
@@ -395,15 +390,6 @@ async function buscarFamiliaCompra(){
     document.getElementById('stepCarrinho').classList.remove('hide');
   }catch(e){showStatus(e.message)}
   finally{unsetBtnLoading(btn,'Buscar')}
-}
-function mostrarPagarSecretariaFarda(){
-  if(!carrinho.length){showStatus('Adicione ao menos um item ao carrinho.');return}
-  document.getElementById('stepCarrinho').classList.add('hide');
-  document.getElementById('stepCompraSecretaria').classList.remove('hide');
-}
-function voltarParaCarrinho(){
-  document.getElementById('stepCompraSecretaria').classList.add('hide');
-  document.getElementById('stepCarrinho').classList.remove('hide');
 }
 function voltarCompra(){
   document.getElementById('compraMatriculaInput').value='';

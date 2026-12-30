@@ -1,5 +1,17 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.135 — 30/12/2026
+
+Base: **RC2.7.133**.
+
+### Removida a opção "Vou pagar na secretaria" do link público de fardamento (fardamento.html)
+
+Lucas notou que a tela de compra do link público tinha uma opção "Vou pagar na secretaria" que não fazia sentido: ela não chamava nenhuma API nem criava nenhum pedido — só mostrava uma mensagem estática pedindo para a família ir até a secretaria. Ou seja, a secretaria não ficava com **nenhum registro** do que a família queria comprar; para a escola, interessa que o link público só ofereça pagar online. Pagamento presencial já existe em um fluxo totalmente separado (venda da secretaria, feita pela equipe), que não tem nada a ver com este link.
+
+- Removidos o botão "Vou pagar na secretaria", o passo `stepCompraSecretaria` e as funções `mostrarPagarSecretariaFarda`/`voltarParaCarrinho` de `fardamento.html`. A tela de compra agora só tem "Pagar agora online".
+- Nenhum handler/API precisou mudar — essa opção nunca chamava o servidor.
+- Verificado por grep que nenhuma referência ao fluxo removido restou no arquivo.
+
 ## 1.6.0-rc2.7.133 — 30/12/2026
 
 Base: **RC2.7.132**.
