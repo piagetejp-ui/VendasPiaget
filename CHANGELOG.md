@@ -1,5 +1,20 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.131 — 30/12/2026
+
+Base: **RC2.7.130**.
+
+### 4 ajustes de acabamento no "Cancelar cobrança" (reteste do RC2.7.130)
+
+O reteste do RC2.7.130 confirmou os 6+3 itens anteriores, mas encontrou 4 ajustes no recurso "Cancelar cobrança" (lançado no RC2.7.128). Como são todos detalhes da mesma funcionalidade, foram lançados juntos nesta release.
+
+- **Rótulo correto para quem cancelou.** Quando a secretaria cancela uma cobrança pendente, o status interno `descartado_responsavel` é mantido (nenhuma outra tela/checagem que já depende desse valor foi alterada), mas o rótulo exibido agora olha para `descartadoPorPerfil` (já gravado pelo servidor): mostra **"Cancelada pela equipe"** quando foi a secretaria/admin/gestão, e só mostra "Descartada pelo responsável" quando foi a própria família. Corrigido também que em "Vendas" o status aparecia cru (sem tradução) — `saleStatusTextV162` agora usa `checkoutLabel` em vez de cair num `prettify` genérico.
+- **"Gerada em" preservada.** A data de criação exibida (lista de Cobranças e modal de detalhe) agora vem sempre de `checkout.criadoEm`, em vez do `sortDate` (que é atualizado para a data da última movimentação, incluindo o cancelamento). Adicionado um campo separado **"Cancelada em"** mostrando `checkout.descartadoEm` quando a cobrança foi descartada.
+- **Botões de "Sincronizar"/"Confirmar" escondidos após cancelar.** A detecção de cobrança cancelada no modal de detalhe (`openBillingDetailV162`) só considerava o status de uma venda já resolvida — uma cobrança descartada antes de virar venda nunca tem venda associada, então os botões "Sincronizar InfinitePay" e "Confirmar pagamento recebido" continuavam aparecendo. A detecção agora também considera `checkout.status` em `['descartado_responsavel','substituido_nova_cobranca']`.
+- **"Vendas" atualiza sozinha.** Depois de cancelar uma cobrança (de qualquer tela), o cache de paginação de Vendas (`state.v221SalesPager`) é zerado, para que a próxima vez que a tela for aberta ela busque dados novos em vez de mostrar a lista antiga em cache — mesmo padrão já usado em `confirmRefundSaleV224`.
+- **Pergunta sobre a InfinitePay (sem mudança de código):** cancelar pela nossa tela não chama a InfinitePay para invalidar o link — `checkoutUrlAtivo:false` é só uma flag interna. Se a família pagar o link antigo mesmo assim, o webhook da InfinitePay ainda chega e o servidor já detecta que a cobrança foi descartada e credita o valor na conta do aluno (em vez de criar pedido duplicado ou perder o pagamento) — status final `pago_descartado_creditado`.
+- Testado com script Node standalone: 11/11 casos (rótulo por perfil de quem cancelou, preservação da data de criação original, detecção de cancelado sem venda resolvida, invalidação do cache de Vendas).
+
 ## 1.6.0-rc2.7.130 — 30/12/2026
 
 Base: **RC2.7.129**.
