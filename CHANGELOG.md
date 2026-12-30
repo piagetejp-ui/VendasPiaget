@@ -1,5 +1,18 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.132 — 30/12/2026
+
+Base: **RC2.7.131**.
+
+### Data "Gerada em" também corrigida em "Vendas"
+
+O reteste do RC2.7.131 confirmou os 4 ajustes em "Cobranças", mas apontou que o mesmo problema da data sobrescrita pelo cancelamento ainda acontecia em "Vendas": a venda online cancelada do Armando (220622, R$ 52) aparecia com 23:33 (hora do cancelamento) em vez de 22:29 (hora da compra), tanto na linha do histórico quanto em "Detalhes da venda".
+
+- Causa raiz: o fix do item 2 do RC2.7.131 só foi aplicado em `billingRowHtmlV162`/`openBillingDetailV162` (Cobranças) — as funções equivalentes de Vendas, `salesRowHtmlV162` e `openUnifiedSaleDetailV162`, continuavam usando `r.sortDate` diretamente, que numa cobrança avulsa sem venda resolvida é atualizado para `atualizadoEm` (sobrescrito pelo cancelamento).
+- Criada função compartilhada `saleDisplayDateV1(r)` que prefere `sale.criadoEm`, depois `checkout.criadoEm`, depois `link.criadoEm`, e só por último `sortDate` — usada agora na lista e no detalhe de Vendas. Adicionada também a data "Cancelada em" (`checkout.descartadoEm`) no detalhe da venda quando a cobrança foi descartada, mesmo padrão já usado em Cobranças.
+- A atualização automática de Vendas após cancelar não foi conferida neste reteste (exigiria cancelar outra cobrança) — sem evidência de problema, nenhuma mudança feita nesse ponto.
+- Testado com script Node standalone: 4/4 casos (linha de cobrança descartada mostra a data de criação original; venda resolvida usa a data da própria venda; linha só com link usa a data do link; fallback para `sortDate` quando não há outro campo disponível).
+
 ## 1.6.0-rc2.7.131 — 30/12/2026
 
 Base: **RC2.7.130**.
