@@ -1,5 +1,14 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.125 — 30/12/2026
+
+Base: **RC2.7.124**.
+
+### Item 4 do novo reteste: "Para qual aluno" em linha própria no celular
+
+- No celular, o campo "Para qual aluno" ficava na mesma linha que "Qtd." e "Adicionar", dividindo o espaço disponível com eles — isso cortava o nome do aluno selecionado no `<select>`.
+- Em telas de até 560px, o bloco de ações do produto (`.produto-actions`) passa a quebrar linha: "Para qual aluno" ocupa 100% da largura e fica sozinho na primeira linha; "Qtd." e "Adicionar" continuam juntos na linha seguinte.
+
 ## 1.6.0-rc2.7.124 — 30/12/2026
 
 Base: **RC2.7.123**.

@@ -1,11 +1,11 @@
 {
-  "version": "1.6.0-rc2.7.124",
+  "version": "1.6.0-rc2.7.125",
   "date": "2026-12-30",
-  "base": "1.6.0-rc2.7.123",
+  "base": "1.6.0-rc2.7.124",
   "status": "local_mock_validation_passed",
   "scope": [
-    "item_3_do_novo_reteste_da_pagina_dos_pais_fardamento_html_no_celular_largura_ate_560px_os_botoes_de_tamanho_apareciam_um_por_linha_ocupando_a_tela_toda_porque_o_texto_do_preco_mais_o_aviso_sob_encomenda_ja_encomendado_a_fabrica_deixava_cada_botao_largo_demais_para_o_flex_wrap_encaixar_mais_de_um_por_linha",
-    "correcao_em_telas_de_ate_560px_o_grid_de_botoes_de_tamanho_variacoes_grupo_botoes_passa_a_usar_css_grid_com_repeat_auto_fit_minmax_100px_1fr_em_vez_de_flex_wrap_isso_encaixa_2_colunas_em_telas_bem_estreitas_ex_iphone_se_320px_e_3_colunas_em_telas_padrao_ou_maiores_ex_375px_414px_430px_sem_depender_do_tamanho_do_texto_dentro_de_cada_botao",
+    "item_4_do_novo_reteste_da_pagina_dos_pais_fardamento_html_no_celular_o_campo_para_qual_aluno_ficava_na_mesma_linha_que_qtd_e_adicionar_dividindo_o_espaco_disponivel_com_eles_o_que_cortava_o_nome_do_aluno_selecionado_no_select",
+    "correcao_em_telas_de_ate_560px_produto_actions_passa_a_quebrar_linha_flex_wrap_e_o_primeiro_campo_para_qual_aluno_passa_a_ocupar_100_porcento_da_largura_flex_1_1_100_porcento_ficando_sozinho_na_primeira_linha_qtd_e_adicionar_continuam_juntos_na_linha_seguinte",
     "fix_isolado_em_fardamento_html_apenas_css_dentro_da_media_query_existente_de_560px_nenhum_arquivo_do_release_folder_tem_mudanca_de_logica_e_nenhuma_funcao_javascript_foi_alterada"
   ],
   "checks": {
@@ -14,10 +14,10 @@
     "physical_api_functions": 10,
     "firestore_rules_changed": false,
     "release_folder_version_constants_match_version_json": true,
-    "logica_verificada_com_script_node_standalone": "4_casos_testados_4_passaram_simulando_o_algoritmo_de_grid_template_columns_repeat_auto_fit_minmax_100px_1fr_com_gap_de_8px_para_as_larguras_de_tela_320px_375px_414px_e_430px_confirmando_2_colunas_em_telas_estreitas_e_3_colunas_em_telas_padrao_ou_maiores"
+    "logica_verificada": "mudanca_e_puramente_css_layout_sem_logica_javascript_nova_para_testar_isoladamente_verificado_lendo_o_html_resultante_e_confirmando_que_o_seletor_produto_actions_fg_first_child_aponta_exatamente_para_o_bloco_para_qual_aluno_que_e_o_primeiro_fg_dentro_de_produto_actions"
   },
   "not_run": [
     "vercel_deploy",
-    "teste_em_navegador_real_em_tela_de_celular_abrir_um_produto_com_varios_tamanhos_e_conferir_visualmente_que_os_botoes_de_tamanho_aparecem_em_2_ou_3_colunas_em_vez_de_um_por_linha"
+    "teste_em_navegador_real_em_tela_de_celular_abrir_o_detalhe_de_um_produto_e_conferir_visualmente_que_para_qual_aluno_fica_sozinho_numa_linha_acima_de_qtd_e_adicionar_e_que_o_nome_do_aluno_selecionado_nao_fica_mais_cortado"
   ]
 }
