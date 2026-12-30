@@ -1,24 +1,5 @@
 # Changelog — Sistema de Vendas Piaget
 
-## 1.6.0-rc2.7.134 — 30/12/2026
-
-Base: **RC2.7.133**.
-
-### Virada de turmas 2026 → 2027 (admin)
-
-Pedido do usuário: virar a base de 2026 (233 cadastros) para 2027, com prévia e sem gravar nada até ele conferir. Investigação prévia confirmou que não existe hoje tela de "editar aluno" nem campo de situação ativo/inativo com motivo, e que `ativo:false` já é usado para esconder o aluno de relatórios (relatório de contas), do agrupamento de irmãos por família e do login do Meu Piaget (`studentsForResponsible`, `server/_family-utils.js`) — por isso o 9º ano que conclui **não** usa `ativo:false` (continua vendável e visível em tudo), e sim um campo novo `situacao`.
-
-- **Novo handler** `server/handler-virada-turmas.js`, exposto em `/api/familias?modulo=virada-turmas`, gated a **admin apenas** via `verifyStaff(db,req,['admin'])`. Ações: `status`, `preview` (só leitura), `executar` (grava, exige confirmação), `desfazer` (restaura, exige confirmação).
-- **Promoção de série:** tabela canônica Infantil 3 → Infantil 4 → Infantil 5 → 1º ao 9º ano, com `ordemTurma`, `turno` e `recreio` — reaproveitando os mesmos valores (`manha_1`/`manha_2`/`tarde`) que já existem em `currentGroup()` (02-operations.js) para a cantina: 2º→3º vira `manha_2`, 5º→6º vira `tarde`, exatamente como o pedido descreveu. Quem é promovido ganha um `historicoTurmas` (arrayUnion) com a turma/turno/recreio/ano letivo de 2026 antes da mudança.
-- **9º ano 2026 (18 alunos):** fica em 2026, recebe `situacao:'inativo'`, `motivoSituacao:'concluiu_9_ano'` — sem tocar em `ativo`, `turma` ou `anoLetivo`.
-- **Já em 2027 (12 cadastros):** normaliza turno (`MANHÃ`→`manha`), turma (`4º ANO`→`4º ano`), recreio e `ordemTurma` (antes 999) pela tabela canônica, e preenche `anoLetivo:2027` em quem estava sem.
-- **Inativos 2026 e duplicatas:** apenas listados na prévia, nunca alterados. Duplicata é detectada de forma genérica (matrícula repetida entre dois cadastros), não por um ID fixo.
-- **Segurança antes de gravar:** `preview` devolve a base atual inteira para a tela oferecer "baixar backup (JSON)"; `executar` bloqueia sozinho se sobrar algum aluno com turma não reconhecida, faz backup completo da coleção `alunos` em `backups_virada_turmas` antes de qualquer escrita, grava em lote (`commitChunks`) e registra em `historico_auditoria` via `audit()`. `desfazer` restaura tudo a partir do backup, também auditado.
-- **Tela nova** "Virada de turmas" no menu lateral, visível só para `admin` (`js/28-virada-turmas.js`): mostra prévia aluno a aluno e por turma 2027, desabilita o botão de executar se houver "não reconhecidos", e oferece desfazer depois de executado.
-- Testado com script Node standalone: 12/12 casos, com dataset sintético reproduzindo os números do pedido (214 ativos 2026, 7 inativos 2026, 12 já-2027) e os dois casos citados (matrícula 20270002 "4º ANO"/"MANHÃ", matrícula 20270006 sem ano letivo). Resultado: 196 promovidos, 18 concluintes do 9º ano, 0 não reconhecidos, e a prévia por turma 2027 bateu exatamente com os números esperados (soma 208).
-- **Pendente:** "Editar aluno" (secretaria/gestão/admin) fica para a próxima release, por decisão do usuário — a virada é urgente agora, o editor reaproveita os mesmos campos depois.
-- Esta sessão não tem credenciais de admin de produção: o Lucas precisa abrir a tela, conferir a prévia e só então confirmar.
-
 ## 1.6.0-rc2.7.133 — 30/12/2026
 
 Base: **RC2.7.132**.
