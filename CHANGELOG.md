@@ -1,6 +1,24 @@
 # Changelog — Sistema de Vendas Piaget
 
-## 1.6.0-rc2.7.135 — 30/12/2026 (prévia — aguardando revisão do Lucas)
+## 1.6.0-rc2.7.136 — 30/12/2026 (em produção)
+
+Base: **RC2.7.135**.
+
+### Painel dedicado de Fardamento (novo item de menu)
+
+Lucas, depois de divulgar o link do fardamento: *"preciso que tu foque em fazer um painel para acompanhar essas fardas... um menu novo de fardas ali na esquerda... o que já foi pedido para a fábrica, como é que está o estoque, quantos pedidos a gente já teve de cada tamanho que não foram entregues ainda ou que nem foram para a fábrica... tem que ser tudo bem detalhado."*
+
+Boa parte dessa lógica (estoque ideal, pedido à fábrica) já existia, mas só era acessível por modais escondidos dentro do Catálogo, sem nenhum item de menu dedicado.
+
+- Novo item **"Fardamento"** na barra lateral (admin, gestão e secretaria — mesmos perfis que já viam "Fardas" e "Produtos").
+- 4 indicadores no topo: peças pendentes de entrega, aguardando produção (com aviso quando há pedidos parados 10+ dias), já pedido à fábrica, e variações abaixo do estoque mínimo.
+- Tabela por produto e variação (tamanho/cor): estoque físico, reservado, disponível, mínimo, pedidos de alunos ainda não entregues, quanto já está pedido à fábrica e a projeção do que falta.
+- Lista de pedidos pendentes, mais antigos primeiro, com quantos dias cada um espera — clicável para mudar o status, igual já funcionava em "Fardas pendentes" do resumo.
+- Pedidos à fábrica em aberto, com o mesmo botão de receber que já existia nos modais.
+- Nenhuma regra de negócio nova: o painel só reaproveita (sem duplicar) as funções que já existiam em `27-fardamento-produtos.js` — algumas precisaram ser expostas para o arquivo novo poder chamá-las.
+- 13 casos testados num script Node standalone (cálculo de dias de espera, filtros, somas e ordenação). Não testado em navegador real ainda.
+
+## 1.6.0-rc2.7.135 — 30/12/2026
 
 Base: **RC2.7.133**.
 
