@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.121 — 30/12/2026
+
+Base: **RC2.7.120**.
+
+### Continuação do item 3: Revisão da venda online mostra quantidade × preço unitário
+
+- Apontado pelo reteste ao vivo do usuário na RC2.7.120: a Revisão da venda online já lista nome, tipo, tamanho, cor e o total de cada peça, mas faltava a quantidade × preço unitário na linha (ex. "2 × R$ 79,00" na Polo Signature) — só aparecia o total da linha.
+- Correção em `saleItemsReviewV163` (mesma função usada pela Revisão da venda online e pela Confirmação da venda presencial): agora mostra quantidade × preço unitário no início da linha de cada peça, igual ao formato que o "Detalhar" da venda presencial já usa ("1 × R$ 52,00").
+- Programação de lanche fica de fora dessa mudança: sua quantidade não é uma relação simples de preço unitário × quantidade (o total soma várias entregas) e já mostra "N entrega(s)".
+
 ## 1.6.0-rc2.7.120 — 30/12/2026
 
 Base: **RC2.7.119**.
