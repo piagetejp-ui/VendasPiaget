@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="application-version" content="1.6.0-rc2.7.133">
+<meta name="application-version" content="1.6.0-rc2.7.135">
 <title>Fardamento — Escola Piaget</title>
 <meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
 <meta property="og:type" content="website">
@@ -68,6 +68,8 @@ input[type=email],input[type=tel]{width:100%;padding:12px 14px;border:1px solid 
 .produto-btn{border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px 14px;font-family:inherit;cursor:pointer;flex:1;min-width:140px;text-align:center}
 .produto-btn strong{display:block;color:var(--azul);font-size:1rem}
 .produto-btn span{display:block;color:var(--muted);font-size:.82rem;margin-top:4px}
+.produto-btn img{width:100%;max-height:120px;object-fit:cover;border-radius:10px;margin-bottom:8px;display:block}
+.detalhe-foto img{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-top:10px}
 .variacoes{margin-bottom:10px}
 .variacoes-grupo{margin-bottom:10px}
 .variacoes-grupo-titulo{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
@@ -75,6 +77,7 @@ input[type=email],input[type=tel]{width:100%;padding:12px 14px;border:1px solid 
 .variacao-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.88rem}
 .variacao-btn.selected{border-color:var(--azul);background:#eef2f7;color:var(--azul)}
 .variacao-btn.sememestoque{opacity:.7}
+.variacao-btn.bloqueado{opacity:.5;cursor:not-allowed}
 .variacao-btn small{display:block;font-weight:600;color:var(--muted)}
 .cores-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .cor-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.9rem}
@@ -141,7 +144,9 @@ select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:1
 
         <div id="produtoDetalhe" class="hide">
           <button class="btn light btn-voltar" onclick="voltarParaProdutos()">← Voltar aos produtos</button>
+          <div id="detalheFoto" class="detalhe-foto"></div>
           <h3 id="detalheNome" style="color:var(--azul);margin:14px 0 10px"></h3>
+          <p id="detalheDescricao" class="muted hide" style="margin:-6px 0 10px"></p>
           <p class="muted" style="margin-top:-6px;margin-bottom:10px">Escolha o tamanho/cor e a quantidade:</p>
           <div class="variacoes" id="detalheVariacoes"></div>
           <div class="produto-actions">
@@ -162,15 +167,10 @@ select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:1
         <div class="fg"><label>Telefone (com DDD)</label><input type="tel" id="compradorTelefone" placeholder="(11) 90000-0000"></div>
         <div class="actions-row">
           <button class="btn orange" id="btnPagarOnline" onclick="gerarCobrancaFarda()" disabled>Pagar agora online</button>
-          <button class="btn light" onclick="mostrarPagarSecretariaFarda()">Vou pagar na secretaria</button>
         </div>
         <button class="btn light btn-voltar" onclick="voltarCompra()">Consultar outra matrícula</button>
       </div>
 
-      <div id="stepCompraSecretaria" class="step hide">
-        <div class="status ok"><strong>Combinado.</strong><br>Vá até a secretaria da escola e informe o nome do aluno e os itens escolhidos. O pagamento e a confirmação do pedido são feitos lá.</div>
-        <button class="btn light" onclick="voltarParaCarrinho()">Voltar</button>
-      </div>
       <p class="muted" style="font-size:.8rem;margin-top:18px">Seus dados de identificação não são exibidos para outras famílias. Esta página só mostra o nome dos alunos vinculados à matrícula informada.</p>
     </div>
   </div>
@@ -270,6 +270,7 @@ const VARIACAO_GRUPO_LABELS_V1={juvenil:'Infantil / Juvenil',adulto:'Adulto',bab
 const VARIACAO_GRUPO_ORDEM_V1=['juvenil','adulto','baby_look'];
 function variacaoBtnHtml(v,vi,selecionada,corFiltro){
   const label=corFiltro?sizeLabel(v.tamanho):variacaoLabel(v);
+  if(v.bloqueado)return `<button type="button" class="variacao-btn sememestoque bloqueado" id="varBtn_${vi}" disabled><span>${label}</span><small>Esgotado</small></button>`;
   return `<button type="button" class="variacao-btn ${vi===selecionada?'selected':''} ${v.disponivel<=0?'sememestoque':''}" id="varBtn_${vi}" onclick="selecionarVariacao(${vi})"><span>${label}</span><small>${brl(v.precoCentavos)} · ${v.disponivel>0?'Disponível em estoque':'Prazo de entrega de 15 dias'}</small></button>`;
 }
 function variacoesHtml(variacoes,selecionada,corFiltro){
@@ -294,6 +295,7 @@ function selecionarCorProduto(cor){
   const p=produtos[produtoAtualIdx];
   p._corSelecionada=cor;
   p._selecionada=p.variacoes.findIndex(v=>v.cor===cor&&v.disponivel>0);
+  if(p._selecionada<0)p._selecionada=p.variacoes.findIndex(v=>v.cor===cor&&!v.bloqueado);
   if(p._selecionada<0)p._selecionada=p.variacoes.findIndex(v=>v.cor===cor);
   if(p._selecionada<0)p._selecionada=0;
   renderDetalheVariacoes();
@@ -302,8 +304,10 @@ function precoFaixaHtml(p){
   const precos=p.variacoes.map(v=>v.precoCentavos),min=Math.min(...precos),max=Math.max(...precos);
   return min===max?brl(min):`${brl(min)} a ${brl(max)}`;
 }
+function escFarda(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function produtoBtnHtml(p,idx){
-  return `<button type="button" class="produto-btn" onclick="selecionarProduto(${idx})"><strong>${p.nome}</strong><span>${precoFaixaHtml(p)}</span></button>`;
+  const foto=p.fotoUrl?`<img src="${escFarda(p.fotoUrl)}" alt="${escFarda(p.nome)}" loading="lazy">`:'';
+  return `<button type="button" class="produto-btn ${p.fotoUrl?'com-foto':''}" onclick="selecionarProduto(${idx})">${foto}<strong>${p.nome}</strong><span>${precoFaixaHtml(p)}</span></button>`;
 }
 function selecionarProduto(idx){
   produtoAtualIdx=idx;
@@ -313,9 +317,13 @@ function selecionarProduto(idx){
   const primeiraCorDisponivel=p._cores&&p.variacoes.find(v=>v.cor===p._cores[0]&&v.disponivel>0);
   p._corSelecionada=p._cores?(primeiraCorDisponivel?primeiraCorDisponivel.cor:p._cores[0]):null;
   p._selecionada=p.variacoes.findIndex(v=>(!p._corSelecionada||v.cor===p._corSelecionada)&&v.disponivel>0);
+  if(p._selecionada<0)p._selecionada=p.variacoes.findIndex(v=>(!p._corSelecionada||v.cor===p._corSelecionada)&&!v.bloqueado);
   if(p._selecionada<0)p._selecionada=p.variacoes.findIndex(v=>!p._corSelecionada||v.cor===p._corSelecionada);
   if(p._selecionada<0)p._selecionada=0;
   document.getElementById('detalheNome').textContent=p.nome;
+  document.getElementById('detalheFoto').innerHTML=p.fotoUrl?`<img src="${escFarda(p.fotoUrl)}" alt="${escFarda(p.nome)}">`:'';
+  document.getElementById('detalheDescricao').textContent=p.descricao||'';
+  document.getElementById('detalheDescricao').classList.toggle('hide',!p.descricao);
   renderDetalheVariacoes();
   document.getElementById('detalheAlunoSelect').innerHTML=familiaCompra.alunos.map(a=>`<option value="${a.id}">${a.nome}</option>`).join('');
   document.getElementById('detalheQtdInput').value='1';
@@ -328,7 +336,9 @@ function voltarParaProdutos(){
   document.getElementById('produtosGrid').classList.remove('hide');
 }
 function selecionarVariacao(variacaoIdx){
-  produtos[produtoAtualIdx]._selecionada=variacaoIdx;
+  const p=produtos[produtoAtualIdx];
+  if(p.variacoes[variacaoIdx]?.bloqueado)return;
+  p._selecionada=variacaoIdx;
   document.querySelectorAll('[id^="varBtn_"]').forEach(b=>b.classList.remove('selected'));
   document.getElementById(`varBtn_${variacaoIdx}`)?.classList.add('selected');
 }
@@ -348,6 +358,7 @@ function mostrarToastCarrinho(){
 function scrollToCarrinho(){document.getElementById('carrinhoBox')?.scrollIntoView({behavior:'smooth',block:'start'})}
 function adicionarAoCarrinho(){
   const p=produtos[produtoAtualIdx],vi=p._selecionada??0,v=p.variacoes[vi];
+  if(!v||v.bloqueado){showStatus('Este tamanho/cor está esgotado e não aceita mais pedidos.');return}
   const alunoId=document.getElementById('detalheAlunoSelect').value,aluno=familiaCompra.alunos.find(a=>a.id===alunoId);
   const quantidade=Math.max(1,Math.min(10,parseInt(document.getElementById('detalheQtdInput').value||'1',10)||1));
   carrinho.push({catalogoItemId:p.id,nome:p.nome,tamanho:v.tamanho,cor:v.cor,precoCentavos:v.precoCentavos,quantidade,alunoId,alunoNome:aluno?aluno.nome:''});
@@ -395,15 +406,6 @@ async function buscarFamiliaCompra(){
     document.getElementById('stepCarrinho').classList.remove('hide');
   }catch(e){showStatus(e.message)}
   finally{unsetBtnLoading(btn,'Buscar')}
-}
-function mostrarPagarSecretariaFarda(){
-  if(!carrinho.length){showStatus('Adicione ao menos um item ao carrinho.');return}
-  document.getElementById('stepCarrinho').classList.add('hide');
-  document.getElementById('stepCompraSecretaria').classList.remove('hide');
-}
-function voltarParaCarrinho(){
-  document.getElementById('stepCompraSecretaria').classList.add('hide');
-  document.getElementById('stepCarrinho').classList.remove('hide');
 }
 function voltarCompra(){
   document.getElementById('compraMatriculaInput').value='';

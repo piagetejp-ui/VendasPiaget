@@ -14,8 +14,13 @@ function initFirebase(){
   if(!projectId || !clientEmail || !privateKey){
     throw new Error('A configuração do servidor está incompleta. Entre em contato com o responsável técnico pelo sistema.');
   }
-  admin.initializeApp({ credential: admin.credential.cert({ projectId, clientEmail, privateKey }) });
+  admin.initializeApp({ credential: admin.credential.cert({ projectId, clientEmail, privateKey }), storageBucket: 'vendaspiaget.firebasestorage.app' });
   return admin.firestore();
+}
+
+function getStorageBucket(){
+  if(!admin.apps.length) throw new Error('Firebase ainda não foi inicializado.');
+  return admin.storage().bucket();
 }
 
 function json(res, status, body){
@@ -328,6 +333,23 @@ function uniformStockId(modelId,size,gender=''){
   const clean=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'unico';
   return `farda__${clean(modelId)}__${clean(size)}__${clean(gender||'unico')}`;
 }
+// Modelo antigo (descontinuado): mesmo critério usado no cliente (isModeloAntigoV1,
+// 14-catalog-sales.js) e na página pública (isModeloAntigo, fardamento-publico.js) - a
+// camisa legada (item_farda_camisa_padrao) ou nome contendo "modelo antigo". Modelo antigo
+// nunca aceita produção sob encomenda, mesmo que permitirProducaoSemEstoque esteja true;
+// só pode vender o que resta em estoque.
+const LEGACY_UNIFORM_ITEM_ID = 'item_farda_camisa_padrao';
+function catalogIsModeloAntigo(cat){
+  if(!cat) return false;
+  if(cat.id===LEGACY_UNIFORM_ITEM_ID) return true;
+  const nome=String(cat.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  return /modelo\s*antigo/.test(nome);
+}
+function catalogAllowsBackorder(cat){
+  if(!cat) return false;
+  if(catalogIsModeloAntigo(cat)) return false;
+  return cat.permitirProducaoSemEstoque !== false;
+}
 function uniformVariantPrice(doc={},model={},size=''){
   return Math.max(0,cents(doc.precoCentavos));
 }
@@ -549,7 +571,7 @@ function uniformStockReserveUpdate(doc,line,now){return allocateUniformRequireme
 async function normalizeSecretarySaleItems(db,raw=[],channel='presencial'){
   const [productMap,catalogMap,categoryMap]=await Promise.all([loadProductMap(db),loadCatalogItemMap(db),loadCatalogCategoryMap(db)]),lines=[],expanded=new Map(),catalogRequirements=new Map(),uniformRequirements=new Map();let total=0;
   for(const rawItem of raw){const item={...rawItem};
-    if(item.tipo==='farda'&&!item.catalogoItemId){const qty=Math.max(1,cents(item.quantidade||1)),size=String(item.tamanho||item.metadados?.tamanho||'').trim().toUpperCase(),adult=['P','M','G','GG','XGG'].includes(size),gender=adult?String(item.modelo||item.metadados?.modelo||'').trim().toLowerCase():'',modelId=String(item.modeloFardaId||'camisa_padrao');if(!size)throw Object.assign(new Error('Selecione o tamanho da farda.'),{status:400});if(adult&&!['masculino','feminino'].includes(gender))throw Object.assign(new Error('Selecione Masculino ou Feminino (Baby Look) para tamanhos adultos.'),{status:400});const req=addUniformStockRequirement(uniformRequirements,modelId,size,gender,qty,item.nome||'Camisa de farda'),info=await uniformStockInfoNow(db,req),modelSnap=await db.collection('modelos_farda').doc(modelId).get(),unit=uniformVariantPrice(info.doc,modelSnap.exists?modelSnap.data():{},size);if(unit<=0)throw Object.assign(new Error('Preço desta variação ainda não foi configurado.'),{status:409});const line=unit*qty;total+=line;lines.push({...item,tipo:'farda',modeloFardaId:modelId,tamanho:size,modelo:gender,quantidade:qty,precoUnitarioCentavos:unit,totalCentavos:line,nome:item.nome||'Camisa de farda',permitirProducao:true,statusAtendimento:info.available>=qty?'reservado_estoque':'aguardando_producao'});continue;}
+    if(item.tipo==='farda'&&!item.catalogoItemId){const qty=Math.max(1,cents(item.quantidade||1)),size=String(item.tamanho||item.metadados?.tamanho||'').trim().toUpperCase(),adult=['P','M','G','GG','XGG'].includes(size),gender=adult?String(item.modelo||item.metadados?.modelo||'').trim().toLowerCase():'',modelId=String(item.modeloFardaId||'camisa_padrao');if(!size)throw Object.assign(new Error('Selecione o tamanho da farda.'),{status:400});if(adult&&!['masculino','feminino'].includes(gender))throw Object.assign(new Error('Selecione Masculino ou Feminino (Baby Look) para tamanhos adultos.'),{status:400});const req=addUniformStockRequirement(uniformRequirements,modelId,size,gender,qty,item.nome||'Camisa de farda'),info=await uniformStockInfoNow(db,req),modelSnap=await db.collection('modelos_farda').doc(modelId).get(),unit=uniformVariantPrice(info.doc,modelSnap.exists?modelSnap.data():{},size);if(unit<=0)throw Object.assign(new Error('Preço desta variação ainda não foi configurado.'),{status:409});if(info.available<qty)throw Object.assign(new Error(`${item.nome||'Camisa de farda'} está esgotado e não aceita mais pedidos (modelo antigo).`),{status:409});const line=unit*qty;total+=line;lines.push({...item,tipo:'farda',modeloFardaId:modelId,tamanho:size,modelo:gender,quantidade:qty,precoUnitarioCentavos:unit,totalCentavos:line,nome:item.nome||'Camisa de farda',permitirProducao:true,statusAtendimento:info.available>=qty?'reservado_estoque':'aguardando_producao'});continue;}
     if(item.tipo==='catalogo_item'||item.catalogoItemId){const cat=catalogMap.get(String(item.catalogoItemId||''));if(!cat||cat.ativo===false||!catalogCategoryAllowed(cat.categoriaId,categoryMap)||!catalogChannelAllowed(cat,channel))throw Object.assign(new Error('Item do catálogo inválido, inativo ou indisponível neste canal.'),{status:400});if(!catalogSaleWindowAllowed(cat))throw Object.assign(new Error(`${cat.nome} não está disponível no período atual.`),{status:409});const qty=Math.max(1,cents(item.quantidade||1));if(qty>100)throw Object.assign(new Error('Quantidade acima do limite permitido.'),{status:400});const meta=normalizeCatalogMetadata(cat,item),adultSize=(cat.tamanhosAdultos||['P','M','G','GG','XGG']).map(x=>String(x).toUpperCase()).includes(String(meta.tamanho||'').toUpperCase());let unit=cat.precoEditavel&&item.precoUnitarioCentavos!=null?cents(item.precoUnitarioCentavos):cents(cat.precoCentavos),uniformInfo=null,modelId=null,uniformModel='';if(cat.tipoOperacional==='fardamento'){
       /* Produto legado (camisa única): mantém a regra de sempre - tamanho adulto exige
          Masculino/Feminino. Produto novo cadastrado com lista de cores: exige escolher
@@ -560,7 +582,7 @@ async function normalizeSecretarySaleItems(db,raw=[],channel='presencial'){
       uniformModel=needsVariant?String(meta.modelo||'').toLowerCase():'';
       if(adultSize&&!['masculino','feminino'].includes(uniformModel))throw Object.assign(new Error('Selecione Masculino ou Feminino (Baby Look) para tamanhos adultos.'),{status:400});
       if(!adultSize&&temCores&&!cores.map(x=>x.toLowerCase()).includes(uniformModel))throw Object.assign(new Error(`Selecione a cor de ${cat.nome}.`),{status:400});
-      const req=addUniformStockRequirement(uniformRequirements,modelId,meta.tamanho,uniformModel,qty,cat.nome);uniformInfo=await uniformStockInfoNow(db,req);const ms=await db.collection('modelos_farda').doc(modelId).get();unit=uniformVariantPrice(uniformInfo.doc,ms.exists?ms.data():{},meta.tamanho)}if(unit<=0)throw Object.assign(new Error(`Informe um valor válido para ${cat.nome}.`),{status:400});const line=unit*qty;total+=line;const isEventoExtra=cat.tipoOperacional==='evento'&&item.ingressoTipo==='extra',coParticipantesIds=cat.tipoOperacional==='evento'&&!isEventoExtra&&Array.isArray(item.coParticipantesIds)?[...new Set(item.coParticipantesIds.map(String).filter(Boolean))].slice(0,20):[];const common={catalogoItemId:cat.id,nome:cat.nome,descricao:cat.descricao||'',tipoOperacional:cat.tipoOperacional||'servico',categoriaId:cat.categoriaId||null,categoria:item.categoria||'',quantidade:qty,precoUnitarioCentavos:unit,totalCentavos:line,controleEstoque:cat.controleEstoque||'sem_estoque',metadados:meta,dataEvento:cat.dataEvento||null,...(cat.tipoOperacional==='evento'?{ingressoTipo:isEventoExtra?'extra':'normal',coParticipantesIds,ingressoEntregue:false}:{})};if(cat.tipoOperacional==='fardamento')lines.push({...common,tipo:'farda',modeloFardaId:modelId,tamanho:meta.tamanho,modelo:uniformModel,permitirProducao:true,statusAtendimento:uniformInfo.available>=qty?'reservado_estoque':'aguardando_producao'});else lines.push({...common,tipo:'catalogo_item'});if(cat.tipoOperacional!=='fardamento')expandCatalogStock(cat,qty,catalogMap,catalogRequirements);if(cat.legacyProdutoId){const product=productMap.get(cat.legacyProdutoId);if(product)expandProduct(product,qty,productMap,expanded)}continue;}
+      const req=addUniformStockRequirement(uniformRequirements,modelId,meta.tamanho,uniformModel,qty,cat.nome);uniformInfo=await uniformStockInfoNow(db,req);const ms=await db.collection('modelos_farda').doc(modelId).get();unit=uniformVariantPrice(uniformInfo.doc,ms.exists?ms.data():{},meta.tamanho);if(uniformInfo.available<qty&&!catalogAllowsBackorder(cat))throw Object.assign(new Error(`${cat.nome} está esgotado e não aceita mais pedidos.`),{status:409})}if(unit<=0)throw Object.assign(new Error(`Informe um valor válido para ${cat.nome}.`),{status:400});const line=unit*qty;total+=line;const isEventoExtra=cat.tipoOperacional==='evento'&&item.ingressoTipo==='extra',coParticipantesIds=cat.tipoOperacional==='evento'&&!isEventoExtra&&Array.isArray(item.coParticipantesIds)?[...new Set(item.coParticipantesIds.map(String).filter(Boolean))].slice(0,20):[];const common={catalogoItemId:cat.id,nome:cat.nome,descricao:cat.descricao||'',tipoOperacional:cat.tipoOperacional||'servico',categoriaId:cat.categoriaId||null,categoria:item.categoria||'',quantidade:qty,precoUnitarioCentavos:unit,totalCentavos:line,controleEstoque:cat.controleEstoque||'sem_estoque',metadados:meta,dataEvento:cat.dataEvento||null,...(cat.tipoOperacional==='evento'?{ingressoTipo:isEventoExtra?'extra':'normal',coParticipantesIds,ingressoEntregue:false}:{})};if(cat.tipoOperacional==='fardamento')lines.push({...common,tipo:'farda',modeloFardaId:modelId,tamanho:meta.tamanho,modelo:uniformModel,permitirProducao:true,statusAtendimento:uniformInfo.available>=qty?'reservado_estoque':'aguardando_producao'});else lines.push({...common,tipo:'catalogo_item'});if(cat.tipoOperacional!=='fardamento')expandCatalogStock(cat,qty,catalogMap,catalogRequirements);if(cat.legacyProdutoId){const product=productMap.get(cat.legacyProdutoId);if(product)expandProduct(product,qty,productMap,expanded)}continue;}
     const product=productMap.get(String(item.produtoId||''));if(!product||product.ativo===false)throw Object.assign(new Error('Produto inválido ou inativo.'),{status:400});const qty=Math.max(1,cents(item.quantidade||1)),unit=productPrice(product,productMap),line=unit*qty;total+=line;lines.push({tipo:'produto',produtoId:product.id,nome:product.nome,quantidade:qty,precoUnitarioCentavos:unit,totalCentavos:line,categoria:product.categoria||'Cantina'});expandProduct(product,qty,productMap,expanded);
   }
   return {total,lines,expanded,catalogStock:[...catalogRequirements.values()],uniformStock:[...uniformRequirements.values()]};
@@ -1843,5 +1865,8 @@ module.exports = {
   catalogRootId,
   catalogSaleWindowAllowed,
   catalogTurmaAllowed,
-  uniformStockId
+  uniformStockId,
+  catalogAllowsBackorder,
+  catalogIsModeloAntigo,
+  getStorageBucket
 };

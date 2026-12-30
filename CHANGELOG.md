@@ -1,5 +1,39 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.135 — 30/12/2026 (prévia — aguardando revisão do Lucas)
+
+Base: **RC2.7.133**.
+
+### Bloqueio de pedidos sem estoque: modelo antigo nunca encomenda, e toggle geral (server/_utils.js, handlers/fardamento-publico.js, 27-fardamento-produtos.js, 18-uniform-variants.js)
+
+Lucas: *"os modelos antigos não podem ter novos pedidos; tem que ter a opção de bloquear pedidos para produtos sem estoque."* Hoje, em qualquer tela (link público, venda online e presencial da secretaria), um tamanho/cor sem estoque físico sempre aceitava o pedido mesmo assim, indo para "produção sob encomenda" — inclusive para a camisa legada e para qualquer produto já marcado "Modelo Antigo" no nome, que a fábrica não produz mais.
+
+- No ponto único que valida estoque de todo pedido de fardamento (`normalizeSecretarySaleItems`, usado pelo link público, pela venda online e pela venda presencial), um produto **modelo antigo** (camisa legada ou nome contendo "Modelo Antigo") agora nunca aceita produção sob encomenda — só vende o que resta de estoque físico, e bloqueia (erro 409) assim que esse estoque acabar ou quando a quantidade pedida passa do que resta.
+- Qualquer outro produto de fardamento ganhou o campo `permitirProducaoSemEstoque`, agora exposto como um toggle no editor do produto ("Aceita pedido sem estoque (produção sob encomenda)") — antes esse campo existia no banco mas nunca era lido em lugar nenhum, então a produção sob encomenda sempre acontecia de qualquer jeito. Com o toggle desligado, o mesmo bloqueio de modelo antigo passa a valer para aquele produto.
+- Reforço visual: no link público (`fardamento.html`) e nas telas de venda da secretaria (online e presencial, `27-fardamento-produtos.js`, `18-uniform-variants.js`), um tamanho/cor bloqueado aparece desabilitado ("Esgotado"), e tentar confirmar mesmo assim mostra um aviso antes de chegar no servidor.
+- A validação real está no servidor, não só na tela: mesmo pulando a interface, o pedido é rejeitado no backend.
+
+### Breve explicação do modelo, visível para o responsável (27-fardamento-produtos.js, fardamento.html)
+
+Lucas: *"carregar fotos modelo farda, breve explicação. Por exemplo, o que é a camisa infantil?"* O campo `descricao` do produto já existia no catálogo, mas estava sempre vazio e não dava para editar em lugar nenhum.
+
+- Editor do produto (Catálogo → fardamento) ganhou um campo de texto "Breve explicação", que aparece no detalhe do produto na página pública de fardamento, abaixo do nome.
+
+### Foto do modelo, visível para o responsável (handlers/upload-foto-fardamento.js, 27-fardamento-produtos.js, fardamento.html)
+
+- Novo upload de foto no editor do produto (Catálogo → fardamento, admin/gestão/secretaria): sobe pelo servidor (Admin SDK do Storage, bucket já configurado no projeto, `vendaspiaget.firebasestorage.app`) — o cliente nunca escreve direto no Storage, então não foi preciso criar nem manter regras de segurança do Storage.
+- A foto aparece como miniatura na grade de produtos e em tamanho maior no detalhe, na página pública de fardamento.
+- Limite de 3 MB, aceita JPEG/PNG/WebP. Há um botão para remover a foto.
+- **Não testado contra o Storage real** (esta sessão não tem credenciais de produção) — só revisão de código e `node --check`. Pedido que o Lucas confira o upload de verdade na prévia antes de confiar.
+
+### Removida a opção "Vou pagar na secretaria" do link público de fardamento (fardamento.html)
+
+Lucas notou que a tela de compra do link público tinha uma opção "Vou pagar na secretaria" que não fazia sentido: ela não chamava nenhuma API nem criava nenhum pedido — só mostrava uma mensagem estática pedindo para a família ir até a secretaria. Ou seja, a secretaria não ficava com **nenhum registro** do que a família queria comprar; para a escola, interessa que o link público só ofereça pagar online. Pagamento presencial já existe em um fluxo totalmente separado (venda da secretaria, feita pela equipe), que não tem nada a ver com este link.
+
+- Removidos o botão "Vou pagar na secretaria", o passo `stepCompraSecretaria` e as funções `mostrarPagarSecretariaFarda`/`voltarParaCarrinho` de `fardamento.html`. A tela de compra agora só tem "Pagar agora online".
+- Nenhum handler/API precisou mudar — essa opção nunca chamava o servidor.
+- Verificado por grep que nenhuma referência ao fluxo removido restou no arquivo.
+
 ## 1.6.0-rc2.7.133 — 30/12/2026
 
 Base: **RC2.7.132**.

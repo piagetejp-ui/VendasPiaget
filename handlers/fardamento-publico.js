@@ -5,7 +5,7 @@
    comprar fardamento exatamente para aqueles alunos - isso evita que alguém gere cobrança
    para um aluno que não é da sua família. O preço final de cada variação é sempre
    recalculado no servidor a partir do estoque, nunca aceito do cliente. */
-const { initFirebase, json, parseBody, nowIso, buildCheckoutOperation, createCheckoutLink, loadCatalogItemMap, uniformStockId } = require('../server/_utils');
+const { initFirebase, json, parseBody, nowIso, buildCheckoutOperation, createCheckoutLink, loadCatalogItemMap, uniformStockId, catalogAllowsBackorder } = require('../server/_utils');
 const { normalizeMatricula, studentsForResponsible, enforceAccessRateLimit, randomToken, tokenHash } = require('../server/_family-utils');
 
 const TOKEN_TTL_MINUTOS = 20;
@@ -52,10 +52,11 @@ async function produtosFardamentoPublicos(db) {
       const precoCentavos = cents(s.precoCentavos);
       if (precoCentavos <= 0) return null;
       const disponivel = Math.max(0, cents(s.quantidadeFisica) - cents(s.quantidadeReservada));
-      return { tamanho: v.tamanho, cor: v.cor, precoCentavos, disponivel };
+      const bloqueado = disponivel <= 0 && !catalogAllowsBackorder(item);
+      return { tamanho: v.tamanho, cor: v.cor, precoCentavos, disponivel, bloqueado };
     }));
     const prontas = comVariacoes.filter(Boolean);
-    if (prontas.length) out.push({ id: item.id, nome: item.nome || 'Fardamento', descricao: item.descricao || '', variacoes: prontas });
+    if (prontas.length) out.push({ id: item.id, nome: item.nome || 'Fardamento', descricao: item.descricao || '', fotoUrl: item.fotoUrl || '', variacoes: prontas });
   }
   // Modelos novos primeiro; modelos antigos (camisa legada e qualquer item marcado "Modelo
   // Antigo" no nome, ex. Short e Short-saia) vão sempre por último na lista.
