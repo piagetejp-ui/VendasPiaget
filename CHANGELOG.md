@@ -1,5 +1,24 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.138 — 30/12/2026 (em produção)
+
+Base: **RC2.7.137**.
+
+### "Disponível para entregar" consistente em todo o sistema, não só no painel novo
+
+Lucas: *"a parte de verdade mudou pouca coisa... até a informação lá continua errada, que tem um pedido que está pronto para entrega e lá está mostrando 0... a pessoa comprou 2 camisas do modelo antigo, que já está aqui, já até separei."*
+
+A correção do RC2.7.137 só tinha sido aplicada no painel novo e dedicado ("Fardamento" na barra lateral). Mas a tela que o Lucas realmente usa para isso é a aba **Fardamento dentro de Pedidos** — a mesma que ele já tinha chamado de fraca antes — e essa tela tinha o mesmo bug, sem ter sido tocada.
+
+**Causa raiz**: um pedido com estoque disponível fica com `statusAtendimento: reservado_estoque` (peça já separada fisicamente, só falta alguém marcar "pronto para retirada" manualmente no sistema). Esse status estava sendo tratado como "disponível" em só 1 de 5 lugares do código que fazem essa contagem — os outros 4 continuavam contando só `pronto_retirada` isolado, por isso a compra de 2 camisas que o Lucas já tinha separado aparecia como 0 em "Pronta para entrega".
+
+- **Pedidos → aba Fardamento**: cartão renomeado de "Prontas para entrega" para **"Disponíveis para entrega"**, agora somando `reservado_estoque` + `pronto_retirada` (era aqui que mostrava 0).
+- KPI geral da página Pedidos ("Prontos para entrega") corrigido da mesma forma.
+- Clicar no cartão/filtro "Prontos para entrega" agora realmente traz esses pedidos na lista (antes o pedido ficava escondido em "Aguardando atendimento").
+- Etiqueta de atendimento na lista de pedidos ganhou cor (verde = disponível, amarelo = em produção, azul = aguardando).
+- Relatório em PDF de pedidos ajustado da mesma forma, para o filtro "Situação" bater com a tela.
+- 10 casos novos testados num script Node standalone, cobrindo os 4 lugares corrigidos.
+
 ## 1.6.0-rc2.7.137 — 30/12/2026 (em produção)
 
 Base: **RC2.7.136**.
