@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.128 — 30/12/2026
+
+Base: **RC2.7.127**.
+
+### Item 9 do relato InfinitePay: cancelar cobrança pendente em "Cobranças > Detalhar"
+
+- Em "Cobranças", ao abrir "Detalhar" de uma cobrança pendente (ainda não paga), só apareciam "Sincronizar InfinitePay" e "Confirmar pagamento recebido" — não havia nenhuma forma de cancelar a cobrança e invalidar o link, mesmo quando o responsável nunca pagou. Isso deixava uma cobrança de teste ou abandonada (ex.: "Pagar agora online" da página pública de fardamento) pendente para sempre, sem opção de encerrá-la pela tela.
+- A tela de "Vendas" já tinha esse recurso pronto (`canDiscardPendingChargeV1`/`cancelPendingAccountChargeV1`, que chama `/api/gerenciar-venda-online` com `acao:'cancelar_cobranca'`, válido para qualquer tipo de cobrança pendente) — só não estava ligado em "Cobranças > Detalhar". Adicionado o botão "Cancelar cobrança" em `openBillingDetailV162`, reaproveitando exatamente essa mesma lógica. Também corrigido `cancelPendingAccountChargeV1` para atualizar a tela certa (Cobranças ou Vendas, conforme a tela em que foi acionado) depois de cancelar, em vez de sempre forçar a tela de Vendas.
+- Testado com script Node standalone: 6/6 casos (cobrança pendente sem venda resolvida pode cancelar; venda já resolvida não mostra o botão; perfil não-staff não mostra; cobrança já cancelada não mostra de novo; sem objeto de checkout não mostra; status "preparando_link" também pode cancelar).
+
 ## 1.6.0-rc2.7.127 — 30/12/2026
 
 Base: **RC2.7.126**.
