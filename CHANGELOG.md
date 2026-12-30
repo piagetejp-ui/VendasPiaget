@@ -1,5 +1,14 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.126 — 30/12/2026
+
+Base: **RC2.7.125**.
+
+### Item 5 do novo reteste: espaçamento do "Valor total"
+
+- O bloco `.valor-box` não tinha nenhum CSS próprio: o rótulo "Valor total" e o valor em si ficavam colados um no outro, e não havia distância visual até o campo "Seu nome" logo abaixo.
+- Novo CSS para `.valor-box`: vira um cartão com fundo, borda e padding próprios, com `display:flex` e `justify-content:space-between` separando claramente o rótulo do valor, e margem (14px antes, 24px depois) dando distância tanto do carrinho acima quanto do campo "Seu nome" abaixo.
+
 ## 1.6.0-rc2.7.125 — 30/12/2026
 
 Base: **RC2.7.124**.
