@@ -8,7 +8,8 @@ const handlers = {
   'gerenciar-programacao-lanche': require('../handlers/gerenciar-programacao-lanche'),
   'painel-evento': require('../handlers/painel-evento'),
   'registrar-operacao-presencial': require('../handlers/registrar-operacao-presencial'),
-  'resumo-operacional': require('../handlers/resumo-operacional')
+  'resumo-operacional': require('../handlers/resumo-operacional'),
+  'upload-foto-fardamento': require('../handlers/upload-foto-fardamento')
 };
 
 module.exports = async function handler(req, res) {

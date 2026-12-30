@@ -74,7 +74,8 @@ function fardaJaEncomendadoFabricaV1(pid,v){
 }
 window.fardaJaEncomendadoFabricaV1=fardaJaEncomendadoFabricaV1;
 function fardaSizeButtonHtmlV1(id,v,idx,choicePrefix,selectFn){
-  const avail=fardaAvailable(id,v.tamanho,v.cor),semEstoque=avail<=0,jaEncomendado=semEstoque&&fardaJaEncomendadoFabricaV1(id,v);
+  const avail=fardaAvailable(id,v.tamanho,v.cor),semEstoque=avail<=0,jaEncomendado=semEstoque&&fardaJaEncomendadoFabricaV1(id,v),bloqueado=semEstoque&&!podeEncomendarFardaV1(fardaItemById(id));
+  if(bloqueado)return `<button type="button" id="${choicePrefix}_${idx}" class="v165-uniform-size disabled" disabled><strong>${esc(sizeLabelV1(v.tamanho))}</strong><span>${fmt(fardaPrice(id,v.tamanho,v.cor))} · esgotado, não aceita pedido</span></button>`;
   return `<button type="button" id="${choicePrefix}_${idx}" class="v165-uniform-size ${semEstoque?'production':''}" onclick="${selectFn}(${idx})"><strong>${esc(sizeLabelV1(v.tamanho))}</strong><span>${fmt(fardaPrice(id,v.tamanho,v.cor))} · ${avail>0?`${avail} disponível(is)`:jaEncomendado?'já encomendado à fábrica':'sem estoque · produção'}</span></button>`;
 }
 function fardaSizeGridHtmlV1(id,variacoesFiltradas,choicePrefix,selectFn){
@@ -87,12 +88,43 @@ function fardaSizeGridHtmlV1(id,variacoesFiltradas,choicePrefix,selectFn){
 /* -------- Cadastro básico do produto (nome, categoria, canais, tamanhos, cores) -------- */
 function categoriaOptionsV1(selected){return (state.catalogCategories||[]).filter(x=>x.ativo!==false).map(x=>`<option value="${esc(x.id)}" ${x.id===selected?'selected':''}>${esc(x.nome||x.id)}</option>`).join('')}
 
+/* Modelo antigo (descontinuado): mesmo critério usado em isModeloAntigoV1 (14-catalog-sales.js,
+   não exposto em window) e no servidor (catalogIsModeloAntigo, server/_utils.js). Modelo antigo
+   nunca aceita produção sob encomenda - só pode vender o que resta em estoque -, por isso o
+   toggle "aceita pedido sem estoque" fica travado em desligado e nem aparece clicável. */
+function isModeloAntigoFardaV1(item){
+  if(!item)return false;
+  if(item.id===LEGACY_ID)return true;
+  const nome=String(item.nome||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  return /modelo\s*antigo/.test(nome);
+}
+function podeEncomendarFardaV1(item){
+  if(isModeloAntigoFardaV1(item))return false;
+  return item?.permitirProducaoSemEstoque!==false;
+}
+window.isModeloAntigoFardaV1=isModeloAntigoFardaV1;
+window.podeEncomendarFardaV1=podeEncomendarFardaV1;
+
+function fotoFardaHtmlV1(item){
+  const antigo=isModeloAntigoFardaV1(item);
+  return `<div class="card" style="margin-top:14px"><div class="card-head"><div class="card-title">Foto do modelo</div></div><div class="card-body">
+    <p class="muted" style="margin-top:0">Aparece na página pública de fardamento, para o responsável ver o que está comprando.</p>
+    ${item.fotoUrl?`<img src="${esc(item.fotoUrl)}" alt="${esc(item.nome||'')}" style="max-width:220px;max-height:220px;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px">`:''}
+    <input type="file" id="v1FardaFotoInput" accept="image/png,image/jpeg,image/webp" style="margin-bottom:10px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="uploadFotoFardaV1('${esc(item.id)}')">${item.fotoUrl?'Trocar foto':'Enviar foto'}</button>
+      ${item.fotoUrl?`<button class="btn btn-outline" style="color:var(--vermelho,#c0392b);border-color:var(--vermelho,#c0392b)" onclick="removerFotoFardaV1('${esc(item.id)}')">Remover foto</button>`:''}
+    </div>
+  </div></div>
+  ${antigo?'<div class="alert" style="margin-top:12px">Este produto é tratado como <strong>modelo antigo</strong> (nome contém "Modelo Antigo", ou é a camisa legada): ele nunca aceita produção sob encomenda, mesmo com estoque zerado - só pode vender o que já resta em estoque.</div>':''}`;
+}
+
 window.openFardaProdutoEditorV1=async function(id='',prefill={}){
   const existing=id?fardaItemById(id):null;
   if(id&&!existing)return appMessage('Produto de fardamento não encontrado.');
-  const i=existing||{nome:prefill.nome||'',categoriaId:prefill.categoriaId||(state.catalogCategories||[]).find(x=>x.id==='cat_fardamento')?.id||'',ativo:true,canais:{secretariaPresencial:true,secretariaOnline:true,portalResponsavel:true},tamanhosInfantis:[],cores:[]};
+  const i=existing||{nome:prefill.nome||'',categoriaId:prefill.categoriaId||(state.catalogCategories||[]).find(x=>x.id==='cat_fardamento')?.id||'',ativo:true,canais:{secretariaPresencial:true,secretariaOnline:true,portalResponsavel:true},tamanhosInfantis:[],cores:[],permitirProducaoSemEstoque:true};
   const [realReservado,estoqueIdeal]=id?await Promise.all([realReservadoPorVariacaoFardaV1(id),window.estoqueIdealStatusV1()]):[null,null];
-  const c=i.canais||{};
+  const c=i.canais||{},antigo=isModeloAntigoFardaV1(i);
   openModal(id?`Editar produto de farda — ${esc(i.nome||'')}`:'Novo produto de farda',`
     <div class="v160-editor-grid">
       <div class="fg"><label>Nome do produto</label><input id="v1FardaNome" class="fi" value="${esc(i.nome||'')}" placeholder="Ex: Camisa regata"></div>
@@ -102,16 +134,41 @@ window.openFardaProdutoEditorV1=async function(id='',prefill={}){
       <div class="fg"><label>Tamanhos (separados por vírgula)</label><input id="v1FardaTamanhos" class="fi" value="${esc(fardaTamanhos(i).join(', '))}" placeholder="Ex: P, M, G, GG"></div>
       <div class="fg"><label>Cores (opcional, separadas por vírgula)</label><input id="v1FardaCores" class="fi" value="${esc(fardaCores(i).join(', '))}" placeholder="Ex: Branco, Azul"></div>
     </div>
+    <div class="fg"><label>Breve explicação (aparece para o responsável na página pública)</label><textarea id="v1FardaDescricao" class="fi" rows="2" placeholder="Ex: Camisa polo mais premium, modelo elegante da escola.">${esc(i.descricao||'')}</textarea></div>
     <div class="v160-channel-grid">
       <label class="switch-line"><span>Ativo</span><input id="v1FardaAtivo" type="checkbox" ${i.ativo!==false?'checked':''}></label>
       <label class="switch-line"><span>Venda presencial</span><input id="v1FardaChPres" type="checkbox" ${c.secretariaPresencial!==false?'checked':''}></label>
       <label class="switch-line"><span>Venda online (link da secretaria)</span><input id="v1FardaChOnline" type="checkbox" ${c.secretariaOnline!==false?'checked':''}></label>
       <label class="switch-line"><span>Página pública / Meu Piaget</span><input id="v1FardaChPortal" type="checkbox" ${c.portalResponsavel===true?'checked':''}></label>
+      <label class="switch-line" title="${antigo?'Modelo antigo nunca aceita produção sob encomenda.':''}"><span>Aceita pedido sem estoque (produção sob encomenda)</span><input id="v1FardaPermiteEncomenda" type="checkbox" ${(!antigo&&i.permitirProducaoSemEstoque!==false)?'checked':''} ${antigo?'disabled':''}></label>
     </div>
     <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="saveFardaProdutoBasicoV1('${id}')">${id?'Salvar dados do produto':'Criar produto'}</button>
+    ${id?fotoFardaHtmlV1(i):''}
     ${id?fardaVariacoesHtmlV1(i,realReservado,estoqueIdeal):'<div class="alert" style="margin-top:12px">Depois de criar, você configura o preço e o estoque de cada tamanho/cor.</div>'}
   `);
   document.querySelector('.modal')?.classList.add('v165-uniform-admin-modal');
+};
+
+window.uploadFotoFardaV1=async function(itemId){
+  const input=$('#v1FardaFotoInput'),file=input?.files?.[0];
+  if(!file)return appMessage('Escolha um arquivo de imagem.');
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))return appMessage('Envie uma imagem JPEG, PNG ou WebP.');
+  if(file.size>3*1024*1024)return appMessage('Imagem muito grande (máximo 3 MB).');
+  try{
+    const fotoBase64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||'').split(',')[1]||'');r.onerror=reject;r.readAsDataURL(file)});
+    await staffApiV167('/api/operacoes?modulo=upload-foto-fardamento',{itemId,mimeType:file.type,fotoBase64});
+    await loadCore(true);
+    toast('Foto enviada.');
+    openFardaProdutoEditorV1(itemId);
+  }catch(e){appMessage(e.message||'Não foi possível enviar a imagem.')}
+};
+window.removerFotoFardaV1=async function(itemId){
+  try{
+    await staffApiV167('/api/operacoes?modulo=upload-foto-fardamento',{acao:'remover',itemId});
+    await loadCore(true);
+    toast('Foto removida.');
+    openFardaProdutoEditorV1(itemId);
+  }catch(e){appMessage(e.message||'Não foi possível remover a imagem.')}
 };
 
 window.saveFardaProdutoBasicoV1=async function(id=''){
@@ -122,13 +179,15 @@ window.saveFardaProdutoBasicoV1=async function(id=''){
   const tamanhos=String($('#v1FardaTamanhos').value||'').split(',').map(x=>x.trim()).filter(Boolean);
   if(!tamanhos.length)return appMessage('Informe ao menos um tamanho.');
   const cores=String($('#v1FardaCores').value||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const descricao=String($('#v1FardaDescricao')?.value||'').trim();
   const ativo=$('#v1FardaAtivo').checked,now=nowIso();
+  const permitirProducaoSemEstoque=isModeloAntigoFardaV1({id,nome})?false:($('#v1FardaPermiteEncomenda')?.checked!==false);
   const ref=id?db.collection('catalogo_itens').doc(id):db.collection('catalogo_itens').doc(`fardamento_${slugFardaV1(nome)}_${Date.now().toString(36)}`);
   const data={
-    id:ref.id,nome,descricao:'',categoriaId,tipoOperacional:'fardamento',
+    id:ref.id,nome,descricao,categoriaId,tipoOperacional:'fardamento',
     precoCentavos:null,precoAdultoCentavos:null,precoPorVariacao:true,precoEditavel:false,
     controleEstoque:'variacoes',tamanhosInfantis:tamanhos,tamanhosAdultos:[],cores,generoAdulto:false,
-    permitirProducaoSemEstoque:true,ativo,
+    permitirProducaoSemEstoque,ativo,
     canais:{secretariaPresencial:$('#v1FardaChPres').checked,secretariaOnline:$('#v1FardaChOnline').checked,portalResponsavel:$('#v1FardaChPortal').checked,cantina:false},
     atualizadoEm:now,versao:VERSION
   };
@@ -265,6 +324,7 @@ window.confirmFardaCatalogLineV1=function(){
   const id=$('#v1FardaSaleItem').value,i=(state.catalogItems||[]).find(x=>x.id===id),v=state.v1FardaSelecao;
   if(!i||!v)return appMessage('Selecione um tamanho.');
   const qty=Math.min(10,Math.max(1,Number($('#v1FardaSaleQty')?.value||1))),avail=fardaAvailable(id,v.tamanho,v.cor),unit=fardaPrice(id,v.tamanho,v.cor),prod=Math.max(0,qty-avail);
+  if(avail<=0&&!podeEncomendarFardaV1(i))return appMessage(`${i.nome} (${fardaVarLabel(v)}) está esgotado e não aceita mais pedidos.`);
   state.v160Sale.cart.push({tipo:'farda',catalogoItemId:i.id,modeloFardaId:i.id,nome:i.nome,tipoOperacional:'fardamento',categoriaId:i.categoriaId||null,categoria:i.nome,quantidade:qty,precoUnitarioCentavos:unit,totalCentavos:unit*qty,controleEstoque:'variacoes',permitirProducao:true,metadados:{tamanho:v.tamanho,modelo:v.cor},tamanho:v.tamanho,modelo:v.cor,statusAtendimento:prod?'aguardando_producao':'reservado_estoque'});
   state.v160Sale.payments=[];
   returnToSaleModalV160();
@@ -315,7 +375,9 @@ window.selectFardaOnlineVariacaoV1=function(idx){
 window.confirmOnlineFardaGenericoV1=function(){
   const id=$('#v1FardaOnlineProduct').value,i=(state.catalogItems||[]).find(x=>x.id===id),v=state.v1FardaSelecao;
   if(!i||!v)return appMessage('Selecione um tamanho.');
-  const qty=Math.min(10,Math.max(1,Number($('#v1FardaOnlineQty')?.value||1))),unit=fardaPrice(id,v.tamanho,v.cor),prod=Math.max(0,qty-fardaAvailable(id,v.tamanho,v.cor));
+  const avail=fardaAvailable(id,v.tamanho,v.cor);
+  if(avail<=0&&!podeEncomendarFardaV1(i))return appMessage(`${i.nome} (${fardaVarLabel(v)}) está esgotado e não aceita mais pedidos.`);
+  const qty=Math.min(10,Math.max(1,Number($('#v1FardaOnlineQty')?.value||1))),unit=fardaPrice(id,v.tamanho,v.cor),prod=Math.max(0,qty-avail);
   state.v158OnlineSale.cart.push({tipo:'farda',modeloFardaId:i.id,catalogoItemId:i.id,nome:i.nome,tamanho:v.tamanho,modelo:v.cor,quantidade:qty,precoUnitarioCentavos:unit,statusAtendimento:prod?'aguardando_producao':'reservado_estoque',permitirProducao:true});
   closeModal();openModal('Nova venda online','<div id="v158OnlineHost"></div>');document.querySelector('.modal')?.classList.add('v151-modal-wide');renderOnlineStepV158?.();
 };
