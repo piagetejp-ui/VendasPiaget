@@ -1,5 +1,16 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.130 — 30/12/2026
+
+Base: **RC2.7.129**.
+
+### Item 7 do relato InfinitePay: cobrança do portal da família visível em "Vendas"
+
+- Um pedido feito pelo responsável na página pública de fardamento ("Pagar agora online") só aparecia em **Cobranças** — não aparecia nem na tela de **Vendas** enquanto a cobrança estava pendente (não paga), mesmo sendo um compromisso real de compra que a secretaria poderia querer acompanhar.
+- Causa raiz: `buildSalesRowsV162` (a função que monta as linhas da tela de Vendas) descartava qualquer cobrança pendente avulsa (`pagamentos_checkout` sem venda ou link ainda) cujo `criadoPorPerfil` não fosse um perfil da equipe (admin/gestão/secretaria). Isso escondia tanto as cobranças da página pública de fardamento quanto as da página pública do evento, ambas criadas com `criadoPorPerfil:'responsavel'`, mesmo representando dinheiro real em jogo. Verificado que essas são as únicas origens de cobranças avulsas com esse perfil no código — não há fluxo de autoatendimento trivial que geraria ruído ao remover o filtro.
+- Removido esse filtro: agora toda cobrança avulsa pendente aparece em Vendas, independente de quem a criou, exatamente como já acontecia com links de venda online gerados pela secretaria. O rótulo da operação para essas cobranças do portal da família já usa "Compra pelo portal da família" (fix do item 8, RC2.7.129).
+- Testado com script Node standalone: 7/7 casos, comparando o comportamento antigo e o novo (antigo: só a cobrança da secretaria aparece, a do portal da família fica escondida; novo: as duas aparecem; e uma cobrança já vinculada a uma venda ou link continua corretamente excluída da lista avulsa em ambos os casos, sem regressão).
+
 ## 1.6.0-rc2.7.129 — 30/12/2026
 
 Base: **RC2.7.128**.
