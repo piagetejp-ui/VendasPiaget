@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.122 — 30/12/2026
+
+Base: **RC2.7.121**.
+
+### Correção urgente: botões de cor quebrados na página pública
+
+- Apontado pelo reteste da página dos pais (`fardamento.html`) na RC2.7.121: os botões de cor (Branco/Azul) não funcionavam em nenhum produto com mais de uma cor (Sport Básica, Polo Signature, Camisa Infantil, Regata Infantil). Clicar na segunda cor não fazia nada — a primeira cor disponível continuava sempre selecionada.
+- Causa: `corChipsHtml` (introduzida na RC2.7.117) montava o `onclick` com `JSON.stringify(c)`, que envolve o valor em aspas duplas — mas o atributo `onclick` já estava entre aspas duplas, cortando o HTML no meio (`onclick="selecionarCorProduto("`) e gerando `SyntaxError: Unexpected end of input` no navegador ao clicar.
+- Correção: `corChipsHtml` agora monta o `onclick` com aspas simples para o valor da cor, escapando barra invertida e aspas simples do próprio valor, sem quebrar o atributo HTML.
+
 ## 1.6.0-rc2.7.121 — 30/12/2026
 
 Base: **RC2.7.120**.
