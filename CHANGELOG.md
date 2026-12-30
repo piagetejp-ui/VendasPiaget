@@ -1,5 +1,15 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.120 — 30/12/2026
+
+Base: **RC2.7.119**.
+
+### Ajuste pendente 3 do reteste de 29/12: revisão da venda online sem as peças
+
+- Confirmado pelo reteste ao vivo do usuário na RC2.7.119: a tela de Revisão da venda online (passo 3 do assistente) ainda não listava as peças do carrinho, mostrando só os totais financeiros.
+- A venda online e a presencial passam pelo mesmo assistente unificado, mas só o passo final (rotulado "Confirmação" na presencial e "Link" na online) listava as peças. No passo rotulado "Revisão" da venda online, essa listagem não acontecia.
+- Correção mínima: o passo "Revisão" da venda online agora também lista cada peça (nome, tamanho, cor, quantidade e preço), usando a mesma função e o mesmo formato já usados pela Confirmação da venda presencial. O passo "Pagamento" da venda presencial não foi alterado.
+
 ## 1.6.0-rc2.7.119 — 29/12/2026
 
 Base: **RC2.7.118**.
