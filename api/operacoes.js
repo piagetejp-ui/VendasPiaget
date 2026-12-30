@@ -2,6 +2,7 @@ const handlers = {
   'cadastrar-aluno': require('../handlers/cadastrar-aluno'),
   'cancelar-venda-presencial': require('../handlers/cancelar-venda-presencial'),
   'configuracao-operacional': require('../handlers/configuracao-operacional'),
+  'editar-aluno': require('../handlers/editar-aluno'),
   'evento-publico': require('../handlers/evento-publico'),
   'exportar-financeiro': require('../handlers/exportar-financeiro'),
   'fardamento-publico': require('../handlers/fardamento-publico'),

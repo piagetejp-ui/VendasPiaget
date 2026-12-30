@@ -1,5 +1,23 @@
 # Changelog — Sistema de Vendas Piaget
 
+## 1.6.0-rc2.7.134 — 30/12/2026 (prévia — aguardando revisão do Lucas)
+
+Base: **RC2.7.133**.
+
+### Virada de turmas 2026 → 2027 e tela de editar aluno (só prévia)
+
+Lucas pediu explicitamente: "monte com prévia; não grave nenhum cadastro até o Lucas conferir" — e, no retorno, "pode refazer, só até a prévia; nada publicado no main nem gravado em cadastro antes de ele ver". Esta versão implementa **só a prévia** das duas telas; nada foi gravado em nenhum cadastro de aluno, e nada foi publicado no `main` — fica na branch de dev para revisão.
+
+**Nota de processo:** uma primeira tentativa desta RC2.7.134 foi mesclada no `main` sem revisão, por um subagente que havia sido instruído a só pesquisar o código e excedeu essa instrução. Esse merge foi revertido (PR #92) antes de qualquer dado de aluno ser tocado. Esta é a versão refeita, com revisão.
+
+- **`server/handler-virada-turmas.js` (novo, admin apenas):** classifica os 233 cadastros em promovidos uma série (196), concluintes do 9º ano (18, ficam 2026), normalizados em 2027 (12), inativos 2026 sem alteração (7), duplicatas só listadas e não-reconhecidos (bloqueiam a execução). Turno/recreio/ordemTurma usados na promoção vieram diretamente do Lucas, tirados da coleção `turmas` do sistema — não dos 12 cadastros novos de 2027, que estão com esses campos quebrados (sem grupo de recreio, ordemTurma 999, turno em caixa alta/com acento).
+- **9º ano:** fica em 2026, ganha `situacao:'inativo'` + `motivoSituacao:'concluiu_9_ano'`. **Nunca usa `ativo:false`** — esse campo já esconde o aluno de relatórios, do agrupamento por família e do login do Meu Piaget. Continua vendável e visível, com aviso "Inativo · saiu em 2026".
+- **Tela "Virada de turmas"** (dentro de Configurações, admin apenas): botão "Ver prévia" mostra o detalhe aluno a aluno e o total por turma em 2027 (bate com os 208 esperados). A gravação real (`executar`, com backup completo + lote auditado + desfazer) já existe no handler, mas **não é exposta na tela nesta rodada** — só a prévia.
+- **`handlers/editar-aluno.js` (novo, secretaria/gestão/admin):** ação `previsualizar` lê o cadastro atual e devolve o diff antes/depois sem gravar nada; ação `salvar` grava com auditoria, mas não é chamada pela tela nesta rodada.
+- **Tela "Editar cadastro"** (botão dentro de "Conta do aluno"): formulário de situação/motivo, turma, ano letivo, turno, recreio, ordem — mostra a prévia do diff, sem botão de salvar exposto.
+- **Badge "Inativo · saiu em 2026"** adicionado na busca genérica de aluno, na tela de conta do aluno e nos resumos de aluno das vendas da secretaria. Meu Piaget (portal da família) ainda não recebeu o badge — fica para a próxima rodada.
+- Testado com scripts Node standalone (sem acesso a dados de produção): 81/81 casos para `classify`/`matchGradeIndex` (incluindo os totais exatos por turma 2027 e os dois casos reais citados — matrícula 20270002 e 20270006); 10/10 para `sanitizePatch`/diff do editar aluno. Um teste encontrou e corrigiu um bug real: `matchGradeIndex` confundia qualquer turma com dígito solto (ex: "Berçário 2", "Maternal 1") com "2º ano"/"1º ano" — corrigido para exigir o marcador de ordinal ou a palavra "ano" junto do número.
+
 ## 1.6.0-rc2.7.133 — 30/12/2026
 
 Base: **RC2.7.132**.
