@@ -156,7 +156,7 @@ window.uploadFotoFardaV1=async function(itemId){
   if(file.size>3*1024*1024)return appMessage('Imagem muito grande (máximo 3 MB).');
   try{
     const fotoBase64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||'').split(',')[1]||'');r.onerror=reject;r.readAsDataURL(file)});
-    await staffApiV167('/api/operacoes?modulo=upload-foto-fardamento',{itemId,mimeType:file.type,fotoBase64});
+    await window.PiagetFamilyV167.staffApiV167('/api/operacoes?modulo=upload-foto-fardamento',{itemId,mimeType:file.type,fotoBase64});
     await loadCore(true);
     toast('Foto enviada.');
     openFardaProdutoEditorV1(itemId);
@@ -164,7 +164,7 @@ window.uploadFotoFardaV1=async function(itemId){
 };
 window.removerFotoFardaV1=async function(itemId){
   try{
-    await staffApiV167('/api/operacoes?modulo=upload-foto-fardamento',{acao:'remover',itemId});
+    await window.PiagetFamilyV167.staffApiV167('/api/operacoes?modulo=upload-foto-fardamento',{acao:'remover',itemId});
     await loadCore(true);
     toast('Foto removida.');
     openFardaProdutoEditorV1(itemId);
