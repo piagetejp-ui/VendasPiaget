@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="application-version" content="1.6.0-rc2.7.126">
+<meta name="application-version" content="1.6.0-rc2.7.127">
 <title>Fardamento — Escola Piaget</title>
 <meta name="description" content="Consulte o status do pedido de fardamento do seu filho ou filha pela matrícula.">
 <meta property="og:type" content="website">
@@ -90,6 +90,8 @@ select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:1
 .carrinho-row span.rem{color:var(--err);font-weight:800;cursor:pointer}
 .valor-box{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;margin:14px 0 24px}
 .valor-box strong{color:var(--azul);font-size:1.15rem}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:v1spin .7s linear infinite}
+@keyframes v1spin{to{transform:rotate(360deg)}}
 @media(max-width:560px){body{display:block}.card{width:100%;border-radius:20px}.body,.top{padding:20px 17px}.pedido-row{flex-direction:column;align-items:flex-start}.variacoes-grupo-botoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.variacao-btn{width:100%;text-align:center}.variacao-btn small{font-size:.76rem}.produto-actions{flex-wrap:wrap}.produto-actions .fg:first-child{flex:1 1 100%}}
 </style>
 </head>
@@ -206,11 +208,16 @@ const STATUS_CLASS={aguardando_pagamento:'tag-aguardando-pagamento',em_preparaca
 function pedidoRowHtml(p){
   return `<div class="pedido-row"><div class="pedido-info"><strong>${p.produto}</strong><span>${p.tamanho||''}${p.modelo?' · '+p.modelo:''} · ${p.quantidade} un. · ${brl(p.totalCentavos)}</span></div><span class="tag ${STATUS_CLASS[p.status]||''}">${STATUS_LABEL[p.status]||p.status}</span></div>`;
 }
+/* Reteste 30/12, item 6: a busca por matricula pode levar uns 6 segundos, e o botao so
+   trocava de texto - facil de nao perceber. Um spinner ao lado do texto deixa claro que
+   algo esta acontecendo enquanto a resposta nao chega. */
+function setBtnLoading(btn,texto){btn.disabled=true;btn.innerHTML=`<span class="spinner"></span>${texto}`}
+function unsetBtnLoading(btn,texto){btn.disabled=false;btn.textContent=texto}
 async function consultar(){
   hideStatus();
   const matricula=document.getElementById('matriculaInput').value.trim();
   if(!matricula){showStatus('Informe a matrícula.');return}
-  const btn=document.getElementById('btnBuscar');btn.disabled=true;btn.textContent='Consultando...';
+  const btn=document.getElementById('btnBuscar');setBtnLoading(btn,'Consultando...');
   try{
     const data=await api('consultar',{matricula});
     const lista=document.getElementById('listaAlunos');
@@ -222,7 +229,7 @@ async function consultar(){
     document.getElementById('stepBusca').classList.add('hide');
     document.getElementById('stepResultado').classList.remove('hide');
   }catch(e){showStatus(e.message)}
-  finally{btn.disabled=false;btn.textContent='Consultar'}
+  finally{unsetBtnLoading(btn,'Consultar')}
 }
 function voltar(){
   document.getElementById('matriculaInput').value='';
@@ -371,7 +378,7 @@ async function buscarFamiliaCompra(){
   hideStatus();
   const matricula=document.getElementById('compraMatriculaInput').value.trim();
   if(!matricula){showStatus('Informe a matrícula.');return}
-  const btn=document.getElementById('btnCompraBuscar');btn.disabled=true;btn.textContent='Buscando...';
+  const btn=document.getElementById('btnCompraBuscar');setBtnLoading(btn,'Buscando...');
   try{
     const data=await api('buscar_familia',{matricula});
     familiaCompra=data;carrinho=[];
@@ -386,7 +393,7 @@ async function buscarFamiliaCompra(){
     document.getElementById('stepCompraBusca').classList.add('hide');
     document.getElementById('stepCarrinho').classList.remove('hide');
   }catch(e){showStatus(e.message)}
-  finally{btn.disabled=false;btn.textContent='Buscar'}
+  finally{unsetBtnLoading(btn,'Buscar')}
 }
 function mostrarPagarSecretariaFarda(){
   if(!carrinho.length){showStatus('Adicione ao menos um item ao carrinho.');return}
